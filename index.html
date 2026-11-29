@@ -670,24 +670,10 @@
       white-space: nowrap;
     }
     #view-review.active {
-      position: fixed;
-      top: calc(48px + env(safe-area-inset-top, 0px));
-      left: 0;
-      right: 0;
-      bottom: calc(70px + max(8px, calc(env(safe-area-inset-bottom, 10px) - 4px)));
-      max-width: 880px;
-      margin: 0 auto;
-      padding: 8px 12px 0px;
       display: flex;
       flex-direction: column;
-      overflow: visible;
-      z-index: 20;
-    }
-    #reviewStage {
-      will-change: transform;
-    }
-    #reviewStage.spring-back {
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      height: calc(var(--app-vh, 100dvh) - 128px - env(safe-area-inset-top, 0px) - max(8px, calc(env(safe-area-inset-bottom, 10px) - 4px)) + 1px);
+      min-height: 420px;
     }
     #reviewStage {
       flex: 1;
@@ -786,7 +772,6 @@
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
       touch-action: pan-y;
       padding-right: 2px;
       padding-bottom: 4px;
@@ -1025,6 +1010,13 @@
 
       <div class="glass-card" style="padding:16px;">
         <div style="font-size:16px;font-weight:700;margin-bottom:10px;">使用偏好与操作说明</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px;background:var(--bg-subtle);margin-bottom:8px;gap:8px;">
+          <span style="font-size:13px;font-weight:500;">每日重置时间（北京时间）</span>
+          <div style="display:inline-flex;gap:5px;">
+            <button id="reset5Btn" type="button" class="subtab-pill active" onclick="setResetHourBJT(5)">凌晨 05:00</button>
+            <button id="reset0Btn" type="button" class="subtab-pill" onclick="setResetHourBJT(0)">凌晨 00:00</button>
+          </div>
+        </div>
         <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--bg-subtle);margin-bottom:4px;cursor:pointer;">
           <span style="font-size:13px;font-weight:500;">完成今日全部待复习时弹出庆祝卡片</span>
           <input id="celebrateToggle" type="checkbox" style="width:18px;height:18px;" onchange="saveSyncSettings()" checked />
@@ -1141,9 +1133,42 @@
     let lightboxDeg = 0;
     let todayStats = { date: getTodayKey(), count: 0 };
 
-    function getTodayKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    function setResetHourBJT(hr) {
+      safeLSSet('gongkao_reset_hour_bjt', String(hr));
+      const b5 = document.getElementById('reset5Btn');
+      const b0 = document.getElementById('reset0Btn');
+      if (b5) b5.classList.toggle('active', hr === 5);
+      if (b0) b0.classList.toggle('active', hr === 0);
+      rebuildDueQueue();
+      renderStatsAndPills();
+      renderReviewStage();
+      showToast(hr === 5 ? '已设为北京时间凌晨 05:00 重置' : '已设为北京时间凌晨 00:00 重置');
+    }
+
+    function getResetHourBJT() {
+      const saved = safeLSGet('gongkao_reset_hour_bjt');
+      return saved === '0' ? 0 : 5; // Defaults to 05:00 AM Beijing Time!
+    }
+
+    function getTodayKey(nowMs) {
+      const ts = typeof nowMs === 'number' ? nowMs : Date.now();
+      const resetHr = getResetHourBJT();
+      const shiftMs = (8 - resetHr) * 3600 * 1000; // UTC+8 minus resetHour
+      const shifted = new Date(ts + shiftMs);
+      return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(shifted.getUTCDate()).padStart(2, '0')}`;
+    }
+
+    function getBeijingResetTimestamp(nowMs, addStudyDays) {
+      const resetHr = getResetHourBJT();
+      const shiftMs = (8 - resetHr) * 3600 * 1000;
+      const shifted = new Date(nowMs + shiftMs);
+      const targetShiftedMidnight = Date.UTC(
+        shifted.getUTCFullYear(),
+        shifted.getUTCMonth(),
+        shifted.getUTCDate() + addStudyDays,
+        0, 0, 0, 0
+      );
+      return targetShiftedMidnight - shiftMs;
     }
 
     function showToast(msg) {
@@ -1420,7 +1445,12 @@
       card.reps = (card.reps || 0) + 1;
       if (plan.isRelearn) card.lapses = (card.lapses || 0) + 1;
       card.lastReviewAt = now;
-      card.dueAt = now + plan.mins * 60 * 1000;
+      if (plan.isRelearn) {
+        card.dueAt = now + plan.mins * 60 * 1000;
+      } else {
+        const addDays = Math.max(1, Math.round(plan.mins / 1440));
+        card.dueAt = getBeijingResetTimestamp(now, addDays);
+      }
       card.updatedAt = now;
 
       await dbSaveCard(card);
@@ -2457,82 +2487,12 @@
     }
 
     function setupGlobalShortcuts() {
-      // Native iOS UIScrollView Rubber-Band Elasticity for One-Screen Review Stage
-      (function setupReviewRubberBand() {
-        const viewEl = document.getElementById('view-review');
-        const stageEl = document.getElementById('reviewStage');
-        if (!viewEl || !stageEl) return;
-
-        let startX = 0;
-        let startY = 0;
-        let pulling = false;
-        let tracking = false;
-        let innerScroller = null;
-        let startScrollTop = 0;
-
-        function appleRubberBand(distance, maxDim) {
-          const c = 0.52;
-          const absD = Math.abs(distance);
-          const damped = (1.0 - (1.0 / ((absD * c / maxDim) + 1.0))) * maxDim;
-          return distance < 0 ? -damped : damped;
-        }
-
-        viewEl.addEventListener('touchstart', (e) => {
-          if (currentTab !== 'review' || e.touches.length !== 1) return;
-          if (e.target && e.target.closest('.pill-scroll')) return;
-          const t = e.touches[0];
-          startX = t.clientX;
-          startY = t.clientY;
-          tracking = true;
-          pulling = false;
-          innerScroller = e.target ? e.target.closest('.back-body-scroll') : null;
-          startScrollTop = innerScroller ? innerScroller.scrollTop : 0;
-          stageEl.classList.remove('spring-back');
-        }, { passive: true });
-
-        viewEl.addEventListener('touchmove', (e) => {
-          if (!tracking || currentTab !== 'review' || e.touches.length !== 1) return;
-          const t = e.touches[0];
-          const dx = t.clientX - startX;
-          const dy = t.clientY - startY;
-
-          if (!pulling) {
-            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) {
-              tracking = false;
-              return;
-            }
-            if (Math.abs(dy) < 7) return;
-          }
-
-          // If finger is inside .back-body-scroll and .back-body-scroll actually has room to scroll in this direction, let inner scroll work first!
-          if (innerScroller && innerScroller.scrollHeight > innerScroller.clientHeight + 2) {
-            const atTop = innerScroller.scrollTop <= 0;
-            const atBottom = innerScroller.scrollTop + innerScroller.clientHeight >= innerScroller.scrollHeight - 1;
-            if ((dy > 0 && !atTop) || (dy < 0 && !atBottom)) {
-              startY = t.clientY;
-              return;
-            }
-          }
-
-          if (e.cancelable) e.preventDefault();
-          pulling = true;
-          const offset = appleRubberBand(dy, 135);
-          stageEl.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
-        }, { passive: false });
-
-        function releaseSpring() {
-          if (!tracking && !pulling) return;
-          tracking = false;
-          if (pulling) {
-            pulling = false;
-            stageEl.classList.add('spring-back');
-            stageEl.style.transform = 'translate3d(0, 0px, 0)';
-          }
-        }
-
-        viewEl.addEventListener('touchend', releaseSpring, { passive: true });
-        viewEl.addEventListener('touchcancel', releaseSpring, { passive: true });
-      })();
+      function syncViewportHeightVar() {
+        document.documentElement.style.setProperty('--app-vh', `${window.innerHeight}px`);
+      }
+      syncViewportHeightVar();
+      window.addEventListener('resize', syncViewportHeightVar);
+      window.addEventListener('orientationchange', () => setTimeout(syncViewportHeightVar, 120));
 
       window.addEventListener('paste', async (e) => {
         const items = e.clipboardData && e.clipboardData.items;
@@ -2633,6 +2593,11 @@
         syncWithGist('merge', true);
       }
       document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          rebuildDueQueue();
+          renderStatsAndPills();
+          renderReviewStage();
+        }
         if (!document.hidden && safeLSGet('gongkao_auto_sync') === '1' && (safeLSGet('gongkao_gist_token') || '').trim()) {
           if (Date.now() - __lastSyncEpoch > 30000 || __hasUnsyncedLocal) {
             syncWithGist('merge', true);
