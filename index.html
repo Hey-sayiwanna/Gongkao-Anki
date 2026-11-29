@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>公考Anki</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="公考Anki" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" id="themeColorMeta" content="#eef2f9" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('gongkao_anki_theme');
+        var theme = saved === 'dark' || saved === 'light'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1120' : '#eef2f9');
+      } catch (e) {}
+    })();
+  </script>
+  <script defer src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="./seed-images/seed-data.js"></script>
+  <style>
+    :root, html[data-theme="light"] {
+      --bg-page: #eef2f9;
+      --bg-card: rgba(255, 255, 255, 0.85);
+      --bg-card-solid: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-input: #ffffff;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-soft: rgba(148, 163, 184, 0.26);
+      --border-strong: rgba(100, 116, 139, 0.36);
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.11);
+      --accent-text: #1d4ed8;
+      --idea-bg: #eff6ff;
+      --idea-border: #bfdbfe;
+      --idea-text: #1e3a8a;
+      --trap-bg: #fff1f2;
+      --trap-border: #fecdd3;
+      --trap-text: #9f1239;
+      --nav-bg: rgba(255, 255, 255, 0.88);
+      --shadow-card: 0 8px 26px -6px rgba(15, 23, 42, 0.07);
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-card: rgba(23, 32, 51, 0.82);
+      --bg-card-solid: #172033;
+      --bg-subtle: #1e293b;
+      --bg-input: #0f172a;
+      --text-main: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-soft: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --accent-text: #93c5fd;
+      --idea-bg: rgba(30, 58, 138, 0.32);
+      --idea-border: rgba(96, 165, 250, 0.32);
+      --idea-text: #dbeafe;
+      --trap-bg: rgba(136, 19, 55, 0.30);
+      --trap-border: rgba(251, 113, 133, 0.32);
+      --trap-text: #ffe4e6;
+      --nav-bg: rgba(23, 32, 51, 0.90);
+      --shadow-card: 0 10px 28px -6px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* iOS 26 Status-Bar Live Sync Rule: zero background transition on html, body, and fixed topbar */
+    html, body, #topbar {
+      background-color: var(--bg-page) !important;
+      transition: none !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      padding-top: calc(58px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(136px + env(safe-area-inset-bottom, 16px));
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Helvetica Neue", sans-serif;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    #topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      padding-top: env(safe-area-inset-top, 0px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .topbar-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      height: 56px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Locked non-inverted Hero Card */
+    #heroCard {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 58%, #1d3557 100%) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(148, 163, 184, 0.24) !important;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.38);
+    }
+    #heroCard .hero-muted {
+      color: #cbd5e1 !important;
+    }
+    #heroCard .hero-stat-box {
+      background: rgba(255, 255, 255, 0.09) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .theme-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card-solid);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pill-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .pill-scroll::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      white-space: nowrap;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card-solid);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .field-input {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 10px 13px;
+      font-size: 15px;
+      line-height: 1.5;
+      outline: none;
+    }
+    .field-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .question-img-frame {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      background: #0f172a;
+      position: relative;
+      cursor: zoom-in;
+    }
+    .question-img-frame img {
+      display: block;
+      width: 100%;
+      max-height: 460px;
+      object-fit: contain;
+      margin: 0 auto;
+      background: #0f172a;
+    }
+    .zoom-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .idea-box {
+      background: var(--idea-bg);
+      border: 1px solid var(--idea-border);
+      color: var(--idea-text);
+      border-radius: 15px;
+      padding: 13px 15px;
+    }
+
+    .trap-box {
+      background: var(--trap-bg);
+      border: 1px solid var(--trap-border);
+      color: var(--trap-text);
+      border-radius: 15px;
+      padding: 12px 15px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+    .step-index {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* 4-button Anki / FSRS rating bar: fits 375px screen cleanly without wrapping */
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .rate-btn {
+      border-radius: 14px;
+      padding: 10px 4px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+    .rate-btn:active { transform: scale(0.97); }
+    .rate-btn .rate-title { font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .rate-btn .rate-sub { font-size: 11px; opacity: 0.88; white-space: nowrap; }
+
+    .rate-again { background: rgba(239, 68, 68, 0.14); color: #dc2626; border-color: rgba(239, 68, 68, 0.28); }
+    .rate-hard  { background: rgba(245, 158, 11, 0.14); color: #d97706; border-color: rgba(245, 158, 11, 0.28); }
+    .rate-good  { background: rgba(37, 99, 235, 0.14); color: #2563eb; border-color: rgba(37, 99, 235, 0.28); }
+    .rate-easy  { background: rgba(16, 185, 129, 0.14); color: #059669; border-color: rgba(16, 185, 129, 0.28); }
+
+    html[data-theme="dark"] .rate-again { color: #fca5a5; }
+    html[data-theme="dark"] .rate-hard  { color: #fcd34d; }
+    html[data-theme="dark"] .rate-good  { color: #93c5fd; }
+    html[data-theme="dark"] .rate-easy  { color: #6ee7b7; }
+
+    /* Floating Bottom Capsule Nav */
+    #bottomNav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(24px + env(safe-area-inset-bottom, 12px));
+      z-index: 45;
+      background: var(--nav-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.20);
+      width: min(92vw, 410px);
+    }
+    .nav-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+    .nav-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Locked Toast */
+    #appToast {
+      position: fixed;
+      top: calc(68px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background-color: rgba(15, 23, 42, 0.94) !important;
+      color: #f8fafc !important;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #appToast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Lightbox Modal */
+    #lightboxModal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 23, 0.92);
+      display: none;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 12px);
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    #lightboxModal.open { display: flex; }
+
+    /* 1:1 Celebration Square Modal (248x248) */
+    #celebrateBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    #celebrateBackdrop.open { display: flex; }
+    .celebrate-square {
+      width: 248px;
+      height: 248px;
+      border-radius: 26px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .upload-dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      background: var(--bg-subtle);
+      cursor: pointer;
+    }
+    .upload-dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .thumb-item {
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-card-solid);
+    }
+    .thumb-item img {
+      width: 100%;
+      height: 104px;
+      object-fit: cover;
+      display: block;
+      background: #0f172a;
+    }
+    .sym-chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Topbar -->
+  <header id="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+        <img src="./icon-192.png?v=2" alt="icon" style="width:28px;height:28px;border-radius:7px;flex-shrink:0;" />
+        <div style="min-width:0;">
+          <div style="font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">公考Anki</div>
+          <div id="syncBadgeText" style="font-size:11px;color:var(--text-muted);white-space:nowrap;">本地已就绪 · 支持 Mac / iPad / iPhone 同步</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="quickSyncTopBtn" class="btn-secondary" style="padding:6px 11px;font-size:12px;" onclick="handleQuickSyncClick()" title="云同步">
+          <span id="quickSyncIcon">☁️</span>
+          <span>同步</span>
+        </button>
+        <button id="themeToggleBtn" class="theme-btn" onclick="toggleTheme()" aria-label="切换深浅色">
+          <span id="themeIcon" style="font-size:15px;">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+
+    <!-- ================= TAB 1: 复习 (REVIEW) ================= -->
+    <section id="view-review" class="view-section active">
+      <div id="heroCard" style="margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+          <div>
+            <div style="font-size:17px;font-weight:700;">今日间隔复习</div>
+            <div class="hero-muted" style="font-size:12px;margin-top:2px;">先看原题图想切入点，再翻面核对思路与步骤</div>
+          </div>
+          <button onclick="startCramMode()" style="background:rgba(255,255,255,0.14);color:#ffffff;border:1px solid rgba(255,255,255,0.22);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">
+            全量轮刷
+          </button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;">
+          <div class="hero-stat-box">
+            <div class="hero-muted" style="font-size:11px;">今日待复习</div>
+            <div id="statDueCount" style="font-size:22px;font-weight:800;margin-top:2px;">0</div>
+          </div>
+          <div class="hero-stat-box">
+            <div class="hero-muted" style="font-size:11px;">题库总数</div>
+            <div id="statTotalCount" style="font-size:22px;font-weight:800;margin-top:2px;">0</div>
+          </div>
+          <div class="hero-stat-box">
+            <div class="hero-muted" style="font-size:11px;">今日已刷</div>
+            <div id="statTodayDone" style="font-size:22px;font-weight:800;margin-top:2px;">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Module Filter Pills -->
+      <div id="reviewCategoryBar" class="pill-scroll" style="margin-bottom:12px;"></div>
+
+      <!-- Active Flashcard Container -->
+      <div id="reviewStage"></div>
+    </section>
+
+    <!-- ================= TAB 2: 录题 (ADD / EDIT) ================= -->
+    <section id="view-add" class="view-section">
+      <div class="glass-card" style="padding:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;">
+          <div>
+            <div id="editorHeading" style="font-size:17px;font-weight:700;">录入新错题卡片</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">支持相册/拍照、拖拽图片，Mac 与 iPad 可直接 ⌘V 粘贴截图</div>
+          </div>
+          <button id="cancelEditBtn" class="btn-secondary" style="display:none;padding:6px 11px;font-size:12px;" onclick="resetEditor()">取消编辑</button>
+        </div>
+
+        <input type="hidden" id="editCardId" value="" />
+
+        <!-- Module Selector -->
+        <div style="margin-bottom:12px;">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">1. 所属模块</label>
+          <div id="editorModulePills" class="pill-scroll"></div>
+        </div>
+
+        <!-- Front Image Upload -->
+        <div style="margin-bottom:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <label style="font-size:13px;font-weight:600;">2. 上传原题图片（正面展示，可传多张）</label>
+            <span style="font-size:11px;color:var(--text-muted);">拍歪可点 ↺/↻ 旋转90°</span>
+          </div>
+          <div id="frontDropzone" class="upload-dropzone" onclick="document.getElementById('frontFileInput').click()">
+            <div style="font-size:22px;margin-bottom:4px;">📷</div>
+            <div style="font-size:14px;font-weight:600;">点击拍照 / 选图，或直接按 ⌘V 粘贴题目截图</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">自动高清压缩，支持错题截图与材料图表同传</div>
+          </div>
+          <input id="frontFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleImageFiles(this.files, 'front'); this.value='';" />
+          <div id="frontThumbGrid" class="thumb-grid"></div>
+        </div>
+
+        <!-- Question Summary / Title -->
+        <div style="margin-bottom:13px;">
+          <label for="cardTitleInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">3. 题目一句话定位 / 错因备注</label>
+          <input id="cardTitleInput" class="field-input" type="text" placeholder="例：2018~2022马铃薯单产增长年份 · 漏算2019同负" />
+        </div>
+
+        <!-- Core Thinking / Approach -->
+        <div style="margin-bottom:13px;">
+          <label for="cardIdeaInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">4. 底下写核心破题思路（第一步看什么、用什么模型）</label>
+          <textarea id="cardIdeaInput" class="field-input" rows="3" placeholder="例：单产 = 产量÷面积（两数之比），看分子增速 a 与分母增速 b 谁大。2019年两者同负且基期差近4倍，必须除基期或对齐倍数比相对跌幅。"></textarea>
+        </div>
+
+        <!-- Step-by-step Solution -->
+        <div style="margin-bottom:13px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
+            <label for="cardStepsInput" style="font-size:13px;font-weight:600;">5. 分步解题步骤（每行自动生成一步）</label>
+          </div>
+          <div class="pill-scroll" style="margin-bottom:7px;">
+            <button type="button" class="sym-chip" onclick="insertSymbol('÷')">÷</button>
+            <button type="button" class="sym-chip" onclick="insertSymbol('×')">×</button>
+            <button type="button" class="sym-chip" onclick="insertSymbol('≈')">≈</button>
+            <button type="button" class="sym-chip" onclick="insertSymbol('%')">%</button>
+            <button type="button" class="sym-chip" onclick="insertSymbol('→')">→</button>
+            <button type="button" class="sym-chip" onclick="insertSymbol('a > b')">a &gt; b</button>
+            <button type="button" class="sym-chip" onclick="insertSymbol('A/B × (a-b)/(1+a)')">两期比重公式</button>
+          </div>
+          <textarea id="cardStepsInput" class="field-input" rows="5" placeholder="第一行写第一步&#10;第二行写第二步&#10;第三行写口算秒杀结论"></textarea>
+        </div>
+
+        <!-- Pitfall / Trap Warning -->
+        <div style="margin-bottom:13px;">
+          <label for="cardTrapInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">6. 避坑红线提醒（选填：单位坑、概念偷换等）</label>
+          <input id="cardTrapInput" class="field-input" type="text" placeholder="例：警惕亿与万换算、机动车(1688)与汽车(1175)偷换" />
+        </div>
+
+        <!-- Back Reference / Handwritten Note Image -->
+        <div style="margin-bottom:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <label style="font-size:13px;font-weight:600;">7. 背面补充附图（选填：手写笔记图 / 答案解析截图）</label>
+            <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="document.getElementById('backFileInput').click()">+ 添加解析/笔记图</button>
+          </div>
+          <input id="backFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleImageFiles(this.files, 'back'); this.value='';" />
+          <div id="backThumbGrid" class="thumb-grid"></div>
+        </div>
+
+        <!-- Tags -->
+        <div style="margin-bottom:16px;">
+          <label for="cardTagsInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">8. 细分考点标签（选填，空格或逗号分隔）</label>
+          <input id="cardTagsInput" class="field-input" type="text" placeholder="例：两数之比 平均数升降 同负陷阱" />
+        </div>
+
+        <div style="display:flex;gap:10px;">
+          <button type="button" class="btn-primary" style="flex:1;" onclick="saveCardFromEditor()">
+            <span id="saveCardBtnText">保存进错题闪卡库</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: 题库 (LIBRARY) ================= -->
+    <section id="view-library" class="view-section">
+      <div class="glass-card" style="padding:14px;margin-bottom:12px;">
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input id="libSearchInput" class="field-input" type="search" placeholder="搜索题目、破题思路、步骤或考点标签..." oninput="renderLibraryView()" />
+        </div>
+        <div id="libCategoryBar" class="pill-scroll"></div>
+      </div>
+      <div id="libraryList" style="display:flex;flex-direction:column;gap:11px;"></div>
+    </section>
+
+    <!-- ================= TAB 4: 同步 (SYNC & SETTINGS) ================= -->
+    <section id="view-sync" class="view-section">
+      <!-- Cloud Sync via Secret GitHub Gist -->
+      <div class="glass-card" style="padding:16px;margin-bottom:13px;">
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Mac · iPad · iPhone 跨端云同步</div>
+        <div style="font-size:12px;color:var(--text-muted);line-height:1.55;margin-bottom:12px;">
+          基于私密 GitHub Gist（独立文件 <code style="font-size:11px;">gongkao-anki-sync-v1.json</code> + 自动图片分片），把<strong>原题图片、手写笔记图、解题步骤和复习进度</strong>按修改时间智能双向合并，多台设备共用同一个 <code style="font-size:11px;">ghp_</code> Token 互不干扰。
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label for="gistTokenInput" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">GitHub Token（勾选 gist 权限）</label>
+          <input id="gistTokenInput" class="field-input" type="password" placeholder="粘贴 ghp_... 或 github_pat_...（仅保存在当前设备本地）" onchange="saveSyncSettings()" />
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label for="gistIdInput" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">绑定 Gist ID（首次留空会自动查找或创建私密 Gist）</label>
+          <input id="gistIdInput" class="field-input" type="text" placeholder="自动识别 gongkao-anki-sync-v1.json" onchange="saveSyncSettings()" />
+        </div>
+
+        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--bg-subtle);margin-bottom:12px;cursor:pointer;">
+          <span style="font-size:13px;font-weight:500;">录题与打分后自动在后台静默云同步</span>
+          <input id="autoSyncToggle" type="checkbox" style="width:18px;height:18px;" onchange="saveSyncSettings()" />
+        </label>
+
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;">
+          <button type="button" class="btn-primary" style="padding:10px 12px;font-size:13px;" onclick="syncWithGist('merge')">双向合并同步</button>
+          <button type="button" class="btn-secondary" style="padding:10px 12px;font-size:13px;" onclick="syncWithGist('push')">强制本地推上云</button>
+        </div>
+        <div id="lastSyncInfo" style="font-size:11px;color:var(--text-muted);margin-top:9px;">尚未执行云同步</div>
+      </div>
+
+      <!-- Offline Backup / AirDrop -->
+      <div class="glass-card" style="padding:16px;margin-bottom:13px;">
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px;">本地题库备份 / AirDrop 隔空互传</div>
+        <div style="font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:12px;">
+          导出单个 <code style="font-size:11px;">.json</code> 文件（内含全部高清题图与复习排期），可直接通过 AirDrop 在 Mac 和 iPad 之间免网合并，也可导出标准 Anki 制表符文件。
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn-secondary" onclick="exportFullJson()">导出全量备份 (.json)</button>
+          <button type="button" class="btn-secondary" onclick="document.getElementById('importJsonInput').click()">导入合并题库 (.json)</button>
+          <button type="button" class="btn-secondary" onclick="exportAnkiTsv()">导出 Anki 文本 (.tsv)</button>
+          <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" onchange="importFullJson(this.files[0]); this.value='';" />
+        </div>
+      </div>
+
+      <!-- App Preferences & Device Guide -->
+      <div class="glass-card" style="padding:16px;">
+        <div style="font-size:16px;font-weight:700;margin-bottom:10px;">使用偏好与内置题库</div>
+        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--bg-subtle);margin-bottom:10px;cursor:pointer;">
+          <span style="font-size:13px;font-weight:500;">完成今日全部待复习时弹出庆祝卡片</span>
+          <input id="celebrateToggle" type="checkbox" style="width:18px;height:18px;" onchange="saveSyncSettings()" checked />
+        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn-secondary" onclick="restoreSeedCards()">恢复/重置内置3道资料分析真题</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);line-height:1.6;margin-top:12px;">
+          • <strong>iPad / iPhone 安装</strong>：Safari 打开部署后的网址 → 点底部分享图标 → 选“添加到主屏幕”，即可全屏独立运行。<br/>
+          • <strong>Mac 快捷键</strong>：复习时按 <kbd>Space</kbd> 翻开思路步骤，按数字键 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> 对应“重来 / 困难 / 良好 / 简单”。
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Capsule Nav -->
+  <nav id="bottomNav" aria-label="主导航">
+    <button class="nav-tab active" data-nav="review" onclick="switchTab('review')">
+      <span style="font-size:16px;">🎯</span>
+      <span>复习</span>
+    </button>
+    <button class="nav-tab" data-nav="add" onclick="switchTab('add')">
+      <span style="font-size:16px;">➕</span>
+      <span>录题</span>
+    </button>
+    <button class="nav-tab" data-nav="library" onclick="switchTab('library')">
+      <span style="font-size:16px;">🗂️</span>
+      <span>题库</span>
+    </button>
+    <button class="nav-tab" data-nav="sync" onclick="switchTab('sync')">
+      <span style="font-size:16px;">🔄</span>
+      <span>同步</span>
+    </button>
+  </nav>
+
+  <!-- Full-Screen Image Zoom & Rotate Lightbox -->
+  <div id="lightboxModal" onclick="closeLightbox(event)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;color:#f8fafc;">
+      <span id="lightboxCaption" style="font-size:13px;color:#cbd5e1;">双指缩放查看图表细节</span>
+      <div style="display:flex;gap:8px;">
+        <button type="button" onclick="rotateLightboxImage(event)" style="background:rgba(255,255,255,0.16);color:#ffffff;border:none;border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;white-space:nowrap;">↻ 旋转90°</button>
+        <button type="button" onclick="forceCloseLightbox()" style="background:rgba(255,255,255,0.16);color:#ffffff;border:none;border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;white-space:nowrap;">✕ 关闭</button>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;padding:12px;">
+      <img id="lightboxImg" src="" alt="放大预览" style="max-width:96vw;max-height:82vh;object-fit:contain;border-radius:10px;transition:transform 0.2s ease;" />
+    </div>
+  </div>
+
+  <!-- 1:1 Square Celebration Modal (248x248) -->
+  <div id="celebrateBackdrop" onclick="closeCelebrateModal()">
+    <div class="celebrate-square" onclick="event.stopPropagation()">
+      <div style="font-size:44px;line-height:1;margin-bottom:10px;">🎉</div>
+      <div style="font-size:17px;font-weight:800;margin-bottom:6px;">今日到期错题清零</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.45;margin-bottom:16px;">破题反射弧又稳了一步，可随时点“全量轮刷”继续巩固</div>
+      <button type="button" class="btn-primary" style="padding:8px 20px;font-size:13px;border-radius:999px;" onclick="closeCelebrateModal()">太棒了</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="appToast"></div>
+
+  <script>
+        const __memStore = {};
+    function safeLSGet(k) {
+      try { return safeLSGet(k); } catch (e) { return Object.prototype.hasOwnProperty.call(__memStore, k) ? __memStore[k] : null; }
+    }
+    function safeLSSet(k, v) {
+      __memStore[k] = String(v);
+      try { safeLSSet(k, v); } catch (e) {}
+    }
+    function safeSSGet(k) {
+      try { return safeSSGet(k); } catch (e) { return __memStore['ss_' + k] || null; }
+    }
+    function safeSSSet(k, v) {
+      __memStore['ss_' + k] = String(v);
+      try { safeSSSet(k, v); } catch (e) {}
+    }
+
+    const DB_NAME = 'GongkaoAnkiDB_v1';
+    const STORE_CARDS = 'cards';
+    const STORE_META = 'meta';
+    const GIST_INDEX_FILENAME = 'gongkao-anki-sync-v1.json';
+    const GIST_MEDIA_PREFIX = 'gongkao-anki-media-';
+    const MODULES = ['资料分析', '判断推理', '数量关系', '言语理解', '申论/常识'];
+
+    let dbInstance = null;
+    let allCards = [];
+    let deletedTombstones = {}; // { cardId: deletedAtTimestamp }
+    let currentTab = 'review';
+    let reviewModuleFilter = '全部';
+    let libModuleFilter = '全部';
+    let editorSelectedModule = '资料分析';
+    let editorFrontImages = [];
+    let editorBackImages = [];
+
+    let reviewQueue = [];
+    let currentReviewCard = null;
+    let isFlipped = false;
+    let isCramMode = false;
+    let lightboxDeg = 0;
+    let todayStats = { date: getTodayKey(), count: 0 };
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('appToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // iOS 26 Status-Bar Live Sync Theme Toggle
+    function applyThemeUI(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const color = theme === 'dark' ? '#0b1120' : '#eef2f9';
+      const oldMeta = document.getElementById('themeColorMeta');
+      const newMeta = document.createElement('meta');
+      newMeta.name = 'theme-color';
+      newMeta.id = 'themeColorMeta';
+      newMeta.content = color;
+      if (oldMeta && oldMeta.parentNode) {
+        oldMeta.parentNode.replaceChild(newMeta, oldMeta);
+      } else {
+        document.head.appendChild(newMeta);
+      }
+      const iconEl = document.getElementById('themeIcon');
+      if (iconEl) iconEl.textContent = theme === 'dark' ? '☀️' : '🌙';
+      try {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.themeChanged) {
+          window.webkit.messageHandlers.themeChanged.postMessage(theme);
+        }
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      safeLSSet('gongkao_anki_theme', next);
+      applyThemeUI(next);
+    }
+
+    function resolveImageSrc(ref) {
+      if (!ref) return '';
+      if (ref.startsWith('seed:') && window.GONGKAO_SEED_IMAGES && window.GONGKAO_SEED_IMAGES[ref]) {
+        return window.GONGKAO_SEED_IMAGES[ref];
+      }
+      return ref;
+    }
+
+    // Built-in 3 Questions asked by the user
+    function buildDefaultSeedCards() {
+      const now = Date.now();
+      return [
+        {
+          id: 'seed-ziliao-q3-potato-yield',
+          module: '资料分析',
+          title: '2018~2022年我国马铃薯单位面积产量同比增长的年份有几个？（易错选C：4个，正解D：5个）',
+          frontImages: ['seed:q1-front'],
+          backImages: ['seed:q1-back'],
+          idea: '单产 = 产量 ÷ 面积（两数之比/平均数），升降看分子增速 a 与分母增速 b 谁大，而非看单个分子的正负！2018、2020、2021、2022 四年“一正一负”可秒判；唯独 2019 年产量和面积同时下降（a、b 同负），且基期体量相差近 4 倍（1798 对比 476），必须除以各自基期或对齐倍数比相对跌幅！',
+          steps: [
+            '先秒“一正一负”年份：2018、2020、2021、2022 四年均为产量升（a 为正）、面积降（b 为负），正数必大于负数，单产必涨（先得 4 个）。',
+            '单攻 2019 年“同负”年份：产量 1778 - 1798 = -20，面积 467 - 476 = -9。两个都是负数，只看正负失效，更不能直接拿 -20 和 -9 比大小。',
+            '算相对跌幅（或 4 倍放缩口算）：产量增速 a = -20 ÷ 1798 ≈ -1.11%，面积增速 b = -9 ÷ 476 ≈ -1.89%。（考场5秒法：1798 约为 476 的不到 4 倍，把面积同步放大 4 倍相当于在 1904 里掉了 36，而产量在 1798 里才掉 20，一眼看出面积跌得更狠）。',
+            '得出结论：地少得更猛（近 -1.9%）、总产掉得更慢（约 -1.1%），在数轴上 -1.11% 高于 -1.89%（满足 a > b），2019 年单产依然同比增长，合计 5 个年份，选 D。'
+          ],
+          trap: '同正或同负时绝不能只看差值正负或直接比绝对变化量，必须看相对基期的变化比例（分母体量差近 4 倍）。',
+          tags: ['两数之比', '平均数升降', '同负陷阱'],
+          stability: 0,
+          difficulty: 5.5,
+          reps: 0,
+          lapses: 0,
+          dueAt: now - 3000,
+          lastReviewAt: 0,
+          createdAt: now - 30000,
+          updatedAt: now - 30000
+        },
+        {
+          id: 'seed-ziliao-q12-non-auto-mix',
+          module: '资料分析',
+          title: '2023年上半年，全国新注册登记非汽车类机动车数量比上年同期？（易错选B，正解D：减少了2%以上）',
+          frontImages: ['seed:q2-front'],
+          backImages: [],
+          idea: '识别混合增长率：全部机动车（1688万，+1.9%）= 汽车（1175万，+5.8%）+ 非汽车（513万，求 r）。千万别硬除两个四位数算基期！直接用“跷跷板模型（整体居中 + 量大量小距离成反比）”5 秒口算锁定区间。',
+          steps: [
+            '整体居中定方向：整体增速 +1.9% 必须夹在汽车（+5.8%）与非汽车（r）之间。汽车比整体高出 5.8% - 1.9% = 3.9 个百分点，故非汽车 r 必在 +1.9% 左侧。',
+            '量大量小定远近：汽车现期（1175万）是非汽车（513万）的约 2.3 倍。体量大离支点近、体量小离支点远，非汽车往左偏离的距离必然超过 3.9 个百分点（实际约偏离 3.9% × 2.3 ≈ 9 个百分点）。',
+            '5 秒跨过选项分界线：从支点 +1.9% 往左退超过 3.9 个百分点，哪怕只退 3.9 个百分点都已到 1.9% - 3.9% = -2.0%，退得更多则必然低于 -2%（精算约 -6.0%），即减少了 2% 以上，选 D。'
+          ],
+          trap: '看到选项分界线恰好是 2%，正是出题人按 1.9% - (5.8% - 1.9%) = -2.0% 为混合增长率量身设计的秒杀点，硬列竖式算基期极耗时。',
+          tags: ['混合增长率', '跷跷板法', '整体与部分'],
+          stability: 0,
+          difficulty: 5.2,
+          reps: 0,
+          lapses: 0,
+          dueAt: now - 2000,
+          lastReviewAt: 0,
+          createdAt: now - 20000,
+          updatedAt: now - 20000
+        },
+        {
+          id: 'seed-ziliao-q13-ev-share-diff',
+          module: '资料分析',
+          title: '2023年6月末新能源汽车保有量占比，比上半年新注册新能源汽车占比约低多少个百分点？（易错选A：12，正解C：22）',
+          frontImages: ['seed:q3-front'],
+          backImages: ['seed:q3-note'],
+          idea: '看到“多少个百分点”先核对手写笔记红线【标志 1·同一个比重 + 2·与上年比 + 3·百分点，缺一不可】！本题前半句是“6月末保有量占比”，后半句是“上半年新注册占比”，主语不同且全是 2023 年现期，不能套两期比重公式 A/B×(a-b)/(1+a)，全文增长率全是干扰项！直接用凑整参照法 10 秒口算两个现期比重作差。',
+          steps: [
+            '断句识破防套路题型：无“比上年同期”，且对比的是“存量保有占比”与“增量新注册占比”两个独立现期比重，彻底无视 61.8%、41.6%、5.8% 等增长率。',
+            '3 秒估前半句（换算亿与万）：新能源保有量 1620 万辆 ÷ 汽车保有量 3.28 亿辆（即 32800 万辆）= 16.2 / 328。328 的 10% 是 32.8，折半（5%）恰好是 16.4，秒估为 5%。',
+            '5 秒估后半句（认准汽车1175）：新注册新能源 313 万辆 ÷ 新注册汽车 1175 万辆。把分母 1175 凑整看作 1200，313 ÷ 12 ≈ 26%，因分母略微放大了约 2%，真实比重接近 27%（26.6%）。',
+            '口算相减：27% - 5% = 22 个百分点，选 C（选项间距高达 5 个百分点，无需列长除法）。'
+          ],
+          trap: '双重陷阱：① 保有量里一个是“1620万辆”、一个是“3.28亿辆（32800万辆）”；② 后半句分母是“新注册汽车 1175 万”，若误抓第一句“新注册机动车 1688 万”会算出 18.5% - 5% = 13.5% 掉进 A（12）的坑！',
+          tags: ['双现期比重差', '两期比重辨析', '单位坑与机动车坑'],
+          stability: 0,
+          difficulty: 5.8,
+          reps: 0,
+          lapses: 0,
+          dueAt: now - 1000,
+          lastReviewAt: 0,
+          createdAt: now - 10000,
+          updatedAt: now - 10000
+        }
+      ];
+    }
+
+    // IndexedDB Wrapper
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
+        let req;
+        try { req = indexedDB.open(DB_NAME, 1); } catch (err) { resolve(null); return; }
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_CARDS)) {
+            db.createObjectStore(STORE_CARDS, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(STORE_META)) {
+            db.createObjectStore(STORE_META, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function dbGetAllCards() {
+      if (!dbInstance) {
+        const raw = safeLSGet('gongkao_anki_cards_fallback');
+        return raw ? JSON.parse(raw) : [];
+      }
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction(STORE_CARDS, 'readonly');
+        const req = tx.objectStore(STORE_CARDS).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async function dbSaveCard(card) {
+      if (!dbInstance) {
+        const idx = allCards.findIndex((c) => c.id === card.id);
+        if (idx >= 0) allCards[idx] = card; else allCards.push(card);
+        try { safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(allCards)); } catch (e) {}
+        return;
+      }
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction(STORE_CARDS, 'readwrite');
+        tx.objectStore(STORE_CARDS).put(card);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    async function dbDeleteCard(id) {
+      if (!dbInstance) {
+        allCards = allCards.filter((c) => c.id !== id);
+        try { safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(allCards)); } catch (e) {}
+        return;
+      }
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction(STORE_CARDS, 'readwrite');
+        tx.objectStore(STORE_CARDS).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    async function dbGetMeta(key, fallbackVal) {
+      if (!dbInstance) {
+        const raw = safeLSGet('gongkao_meta_' + key);
+        return raw ? JSON.parse(raw) : fallbackVal;
+      }
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction(STORE_META, 'readonly');
+        const req = tx.objectStore(STORE_META).get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : fallbackVal);
+        req.onerror = () => resolve(fallbackVal);
+      });
+    }
+
+    async function dbSetMeta(key, value) {
+      try { safeLSSet('gongkao_meta_' + key, JSON.stringify(value)); } catch (e) {}
+      if (!dbInstance) return;
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction(STORE_META, 'readwrite');
+        tx.objectStore(STORE_META).put({ key, value });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    // FSRS-inspired Interval Calculator
+    function previewIntervals(card) {
+      const s = Number(card.stability || 0);
+      const d = Number(card.difficulty || 5.0);
+      if (!card.reps || s <= 0) {
+        return {
+          again: { mins: 10, label: '10分钟', nextS: 0.25, nextD: Math.min(10, d + 0.8) },
+          hard:  { mins: 1440, label: '1天', nextS: 1.0, nextD: Math.min(10, d + 0.3) },
+          good:  { mins: 4320, label: '3天', nextS: 3.0, nextD: d },
+          easy:  { mins: 10080, label: '7天', nextS: 7.0, nextD: Math.max(1, d - 0.5) }
+        };
+      }
+      const hardDays = Math.max(1, Math.round(s * 1.25));
+      const goodDays = Math.max(hardDays + 1, Math.round(s * (2.5 - (d - 5) * 0.12)));
+      const easyDays = Math.max(goodDays + 2, Math.round(s * 3.4));
+      return {
+        again: { mins: 10, label: '10分钟', nextS: Math.max(0.5, s * 0.35), nextD: Math.min(10, d + 0.8) },
+        hard:  { mins: hardDays * 1440, label: `${hardDays}天`, nextS: hardDays, nextD: Math.min(10, d + 0.3) },
+        good:  { mins: goodDays * 1440, label: `${goodDays}天`, nextS: goodDays, nextD: Math.max(1, d - 0.1) },
+        easy:  { mins: easyDays * 1440, label: `${easyDays}天`, nextS: easyDays, nextD: Math.max(1, d - 0.5) }
+      };
+    }
+
+    async function rateCurrentCard(grade) {
+      if (!currentReviewCard) return;
+      const card = allCards.find((c) => c.id === currentReviewCard.id);
+      if (!card) return;
+      const plan = previewIntervals(card)[grade];
+      const now = Date.now();
+      card.stability = plan.nextS;
+      card.difficulty = plan.nextD;
+      card.reps = (card.reps || 0) + 1;
+      if (grade === 'again') card.lapses = (card.lapses || 0) + 1;
+      card.lastReviewAt = now;
+      card.dueAt = now + plan.mins * 60 * 1000;
+      card.updatedAt = now;
+
+      await dbSaveCard(card);
+
+      if (todayStats.date !== getTodayKey()) {
+        todayStats = { date: getTodayKey(), count: 0 };
+      }
+      todayStats.count += 1;
+      await dbSetMeta('todayStats', todayStats);
+
+      const wasDueBefore = reviewQueue.length;
+      if (isCramMode) {
+        reviewQueue.shift();
+        if (grade === 'again') reviewQueue.push(card);
+      } else {
+        rebuildDueQueue();
+      }
+
+      isFlipped = false;
+      renderStatsAndPills();
+      renderReviewStage();
+
+      if (!isCramMode && wasDueBefore > 0 && reviewQueue.length === 0) {
+        const celToggle = document.getElementById('celebrateToggle');
+        if (!celToggle || celToggle.checked) {
+          const shownKey = 'gongkao_cel_' + getTodayKey();
+          if (!safeSSGet(shownKey)) {
+            safeSSSet(shownKey, '1');
+            document.getElementById('celebrateBackdrop').classList.add('open');
+          }
+        }
+      }
+
+      triggerAutoSyncIfEnabled();
+    }
+
+    function rebuildDueQueue() {
+      const now = Date.now();
+      const filtered = allCards.filter((c) => reviewModuleFilter === '全部' || c.module === reviewModuleFilter);
+      reviewQueue = filtered
+        .filter((c) => (c.dueAt || 0) <= now)
+        .sort((a, b) => (a.dueAt || 0) - (b.dueAt || 0));
+      currentReviewCard = reviewQueue[0] || null;
+    }
+
+    function startCramMode() {
+      const pool = allCards.filter((c) => reviewModuleFilter === '全部' || c.module === reviewModuleFilter);
+      if (pool.length === 0) {
+        showToast('当前分类下还没有错题卡片');
+        return;
+      }
+      isCramMode = true;
+      isFlipped = false;
+      reviewQueue = [...pool].sort((a, b) => (a.dueAt || 0) - (b.dueAt || 0));
+      currentReviewCard = reviewQueue[0];
+      switchTab('review');
+      renderReviewStage();
+      showToast(`已开启全量轮刷（共 ${reviewQueue.length} 题）`);
+    }
+
+    function studySingleCard(cardId) {
+      const target = allCards.find((c) => c.id === cardId);
+      if (!target) return;
+      isCramMode = true;
+      isFlipped = false;
+      reviewQueue = [target];
+      currentReviewCard = target;
+      switchTab('review');
+      renderReviewStage();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderStatsAndPills() {
+      const now = Date.now();
+      const dueAll = allCards.filter((c) => (c.dueAt || 0) <= now).length;
+      if (todayStats.date !== getTodayKey()) todayStats = { date: getTodayKey(), count: 0 };
+      document.getElementById('statDueCount').textContent = String(dueAll);
+      document.getElementById('statTotalCount').textContent = String(allCards.length);
+      document.getElementById('statTodayDone').textContent = String(todayStats.count);
+
+      const cats = ['全部', ...MODULES];
+      const revBar = document.getElementById('reviewCategoryBar');
+      revBar.innerHTML = cats.map((cat) => {
+        const cnt = cat === '全部'
+          ? allCards.filter((c) => (c.dueAt || 0) <= now).length
+          : allCards.filter((c) => c.module === cat && (c.dueAt || 0) <= now).length;
+        const activeCls = reviewModuleFilter === cat ? 'active' : '';
+        return `<button type="button" class="filter-pill ${activeCls}" onclick="setReviewFilter('${cat}')">${escapeHtml(cat)}${cnt > 0 ? ` · ${cnt}` : ''}</button>`;
+      }).join('');
+
+      const libBar = document.getElementById('libCategoryBar');
+      libBar.innerHTML = cats.map((cat) => {
+        const cnt = cat === '全部' ? allCards.length : allCards.filter((c) => c.module === cat).length;
+        const activeCls = libModuleFilter === cat ? 'active' : '';
+        return `<button type="button" class="filter-pill ${activeCls}" onclick="setLibFilter('${cat}')">${escapeHtml(cat)} (${cnt})</button>`;
+      }).join('');
+    }
+
+    function setReviewFilter(cat) {
+      reviewModuleFilter = cat;
+      isCramMode = false;
+      isFlipped = false;
+      rebuildDueQueue();
+      renderStatsAndPills();
+      renderReviewStage();
+    }
+
+    function setLibFilter(cat) {
+      libModuleFilter = cat;
+      renderStatsAndPills();
+      renderLibraryView();
+    }
+
+    function renderReviewStage() {
+      const stage = document.getElementById('reviewStage');
+      if (!isCramMode) {
+        currentReviewCard = reviewQueue[0] || null;
+      } else {
+        currentReviewCard = reviewQueue[0] || null;
+        if (!currentReviewCard) isCramMode = false;
+      }
+
+      if (!currentReviewCard) {
+        stage.innerHTML = `
+          <div class="glass-card" style="padding:28px 20px;text-align:center;">
+            <div style="font-size:38px;margin-bottom:8px;">✨</div>
+            <div style="font-size:17px;font-weight:700;margin-bottom:6px;">当前没有到期的待复习错题</div>
+            <div style="font-size:13px;color:var(--text-muted);line-height:1.55;margin-bottom:18px;">
+              你可以点上方“全量轮刷”随时再过一遍错题思路，或者切到“录题”上传新的错题图片。
+            </div>
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" onclick="startCramMode()">再刷一轮全部错题</button>
+              <button type="button" class="btn-secondary" onclick="switchTab('add')">+ 录入新错题</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const card = currentReviewCard;
+      const intervals = previewIntervals(card);
+      const tagsHtml = (card.tags || []).map((t) =>
+        `<span style="font-size:11px;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-weight:600;white-space:nowrap;">#${escapeHtml(t)}</span>`
+      ).join('');
+
+      const frontImgsHtml = (card.frontImages || []).map((imgRef, idx) => {
+        const src = resolveImageSrc(imgRef);
+        return `
+          <div class="question-img-frame" style="margin-top:${idx === 0 ? '10px' : '8px'};" onclick="openLightbox('${card.id}', 'front', ${idx}, '原题图 · 点击右上角可旋转')">
+            <img src="${src}" alt="题目图片" />
+            <span class="zoom-hint">🔍 点图全屏放大</span>
+          </div>
+        `;
+      }).join('');
+
+      const stepsHtml = (card.steps || []).filter(Boolean).map((step, i) => `
+        <div class="step-row">
+          <span class="step-index">${i + 1}</span>
+          <div style="font-size:14px;line-height:1.6;color:var(--text-main);">${escapeHtml(step)}</div>
+        </div>
+      `).join('');
+
+      const backImgsHtml = (card.backImages || []).map((imgRef, idx) => {
+        const src = resolveImageSrc(imgRef);
+        return `
+          <div style="margin-top:12px;">
+            <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">📎 补充解析 / 手写笔记原图（点图可放大）：</div>
+            <div class="question-img-frame" onclick="openLightbox('${card.id}', 'back', ${idx}, '解析与手写笔记原图')">
+              <img src="${src}" alt="解析或笔记附图" />
+              <span class="zoom-hint">🔍 点图放大看细节</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      stage.innerHTML = `
+        <div class="glass-card" style="padding:16px;">
+          <!-- Card Header -->
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:12px;padding:3px 10px;border-radius:999px;background:var(--accent);color:#ffffff;font-weight:600;white-space:nowrap;">${escapeHtml(card.module || '资料分析')}</span>
+              ${tagsHtml}
+              ${isCramMode ? `<span style="font-size:11px;color:var(--text-muted);">剩余 ${reviewQueue.length} 题</span>` : ''}
+            </div>
+            <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="editCard('${card.id}')">编辑</button>
+          </div>
+
+          <!-- Title -->
+          <div style="font-size:15px;font-weight:700;line-height:1.45;">${escapeHtml(card.title || '未命名错题')}</div>
+
+          <!-- Question Images -->
+          ${frontImgsHtml}
+
+          ${!isFlipped ? `
+            <div style="margin-top:16px;">
+              <button type="button" class="btn-primary" style="width:100%;padding:14px;" onclick="flipCurrentCard()">
+                <span>👀 想好切入点了，翻开看思路与步骤</span>
+              </button>
+            </div>
+          ` : `
+            <!-- Answer / Idea / Steps Section Underneath -->
+            <div style="margin-top:16px;padding-top:15px;border-top:1px dashed var(--border-strong);">
+              <div class="idea-box" style="margin-bottom:12px;">
+                <div style="font-size:12px;font-weight:700;margin-bottom:4px;">💡 核心破题思路</div>
+                <div style="font-size:14px;line-height:1.6;">${escapeHtml(card.idea || '暂无思路记录')}</div>
+              </div>
+
+              ${stepsHtml ? `
+                <div style="margin-bottom:12px;">
+                  <div style="font-size:13px;font-weight:700;margin-bottom:7px;color:var(--text-secondary);">📝 分步解题步骤</div>
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    ${stepsHtml}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${card.trap ? `
+                <div class="trap-box" style="margin-bottom:12px;">
+                  <div style="font-size:12px;font-weight:700;margin-bottom:3px;">⚠️ 避坑红线提醒</div>
+                  <div style="font-size:13px;line-height:1.55;">${escapeHtml(card.trap)}</div>
+                </div>
+              ` : ''}
+
+              ${backImgsHtml}
+
+              <!-- 4-grade FSRS Rating Bar -->
+              <div style="margin-top:16px;">
+                <div style="font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:8px;">根据刚才想思路的熟练度选择下次复习间隔：</div>
+                <div class="rating-grid">
+                  <button type="button" class="rate-btn rate-again" onclick="rateCurrentCard('again')">
+                    <span class="rate-title">重来</span>
+                    <span class="rate-sub">${intervals.again.label}</span>
+                  </button>
+                  <button type="button" class="rate-btn rate-hard" onclick="rateCurrentCard('hard')">
+                    <span class="rate-title">困难</span>
+                    <span class="rate-sub">${intervals.hard.label}</span>
+                  </button>
+                  <button type="button" class="rate-btn rate-good" onclick="rateCurrentCard('good')">
+                    <span class="rate-title">良好</span>
+                    <span class="rate-sub">${intervals.good.label}</span>
+                  </button>
+                  <button type="button" class="rate-btn rate-easy" onclick="rateCurrentCard('easy')">
+                    <span class="rate-title">简单</span>
+                    <span class="rate-sub">${intervals.easy.label}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function flipCurrentCard() {
+      isFlipped = true;
+      renderReviewStage();
+    }
+
+    // Editor Logic & Image Compression / Rotation
+    function renderEditorModulePills() {
+      const box = document.getElementById('editorModulePills');
+      box.innerHTML = MODULES.map((m) => {
+        const cls = editorSelectedModule === m ? 'active' : '';
+        return `<button type="button" class="filter-pill ${cls}" onclick="selectEditorModule('${m}')">${escapeHtml(m)}</button>`;
+      }).join('');
+    }
+
+    function selectEditorModule(m) {
+      editorSelectedModule = m;
+      renderEditorModulePills();
+    }
+
+    function compressImageElement(img, rotateDeg = 0) {
+      const MAX_SIDE = 1380;
+      const rad = (rotateDeg * Math.PI) / 180;
+      const swap = Math.abs(rotateDeg) % 180 === 90;
+      const srcW = img.naturalWidth || img.width;
+      const srcH = img.naturalHeight || img.height;
+      let outW = swap ? srcH : srcW;
+      let outH = swap ? srcW : srcH;
+      if (Math.max(outW, outH) > MAX_SIDE) {
+        const scale = MAX_SIDE / Math.max(outW, outH);
+        outW = Math.round(outW * scale);
+        outH = Math.round(outH * scale);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, outW, outH);
+      ctx.translate(outW / 2, outH / 2);
+      ctx.rotate(rad);
+      const drawW = swap ? outH : outW;
+      const drawH = swap ? outW : outH;
+      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      return canvas.toDataURL('image/jpeg', 0.82);
+    }
+
+    function fileToCompressedDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => resolve(compressImageElement(img, 0));
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleImageFiles(fileList, side) {
+      if (!fileList || fileList.length === 0) return;
+      for (const file of Array.from(fileList)) {
+        if (!file.type.startsWith('image/')) continue;
+        try {
+          const dataUrl = await fileToCompressedDataUrl(file);
+          if (side === 'front') editorFrontImages.push(dataUrl);
+          else editorBackImages.push(dataUrl);
+        } catch (e) {}
+      }
+      renderEditorThumbs();
+      showToast('图片已添加，可点 ↺/↻ 调整方向');
+    }
+
+    function rotateEditorImage(side, idx, deltaDeg) {
+      const arr = side === 'front' ? editorFrontImages : editorBackImages;
+      const src = resolveImageSrc(arr[idx]);
+      if (!src) return;
+      const img = new Image();
+      img.onload = () => {
+        arr[idx] = compressImageElement(img, deltaDeg);
+        renderEditorThumbs();
+      };
+      img.src = src;
+    }
+
+    function removeEditorImage(side, idx) {
+      if (side === 'front') editorFrontImages.splice(idx, 1);
+      else editorBackImages.splice(idx, 1);
+      renderEditorThumbs();
+    }
+
+    function renderEditorThumbs() {
+      const renderSide = (arr, side, containerId) => {
+        const el = document.getElementById(containerId);
+        if (!arr.length) {
+          el.innerHTML = '';
+          return;
+        }
+        el.innerHTML = arr.map((ref, idx) => `
+          <div class="thumb-item">
+            <img src="${resolveImageSrc(ref)}" alt="预览" />
+            <div style="display:flex;justify-content:space-between;padding:5px 6px;gap:4px;">
+              <button type="button" class="sym-chip" style="padding:3px 7px;font-size:11px;" onclick="rotateEditorImage('${side}', ${idx}, -90)">↺</button>
+              <button type="button" class="sym-chip" style="padding:3px 7px;font-size:11px;" onclick="rotateEditorImage('${side}', ${idx}, 90)">↻</button>
+              <button type="button" class="sym-chip" style="padding:3px 7px;font-size:11px;color:#dc2626;" onclick="removeEditorImage('${side}', ${idx})">✕</button>
+            </div>
+          </div>
+        `).join('');
+      };
+      renderSide(editorFrontImages, 'front', 'frontThumbGrid');
+      renderSide(editorBackImages, 'back', 'backThumbGrid');
+    }
+
+    function insertSymbol(sym) {
+      const ta = document.getElementById('cardStepsInput');
+      const start = ta.selectionStart || 0;
+      const end = ta.selectionEnd || 0;
+      const val = ta.value;
+      ta.value = val.slice(0, start) + sym + val.slice(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + sym.length;
+    }
+
+    function resetEditor() {
+      document.getElementById('editCardId').value = '';
+      document.getElementById('editorHeading').textContent = '录入新错题卡片';
+      document.getElementById('saveCardBtnText').textContent = '保存进错题闪卡库';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      document.getElementById('cardTitleInput').value = '';
+      document.getElementById('cardIdeaInput').value = '';
+      document.getElementById('cardStepsInput').value = '';
+      document.getElementById('cardTrapInput').value = '';
+      document.getElementById('cardTagsInput').value = '';
+      editorSelectedModule = '资料分析';
+      editorFrontImages = [];
+      editorBackImages = [];
+      renderEditorModulePills();
+      renderEditorThumbs();
+    }
+
+    function editCard(cardId) {
+      const card = allCards.find((c) => c.id === cardId);
+      if (!card) return;
+      document.getElementById('editCardId').value = card.id;
+      document.getElementById('editorHeading').textContent = '编辑错题卡片';
+      document.getElementById('saveCardBtnText').textContent = '保存修改';
+      document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+      editorSelectedModule = card.module || '资料分析';
+      editorFrontImages = [...(card.frontImages || [])];
+      editorBackImages = [...(card.backImages || [])];
+      document.getElementById('cardTitleInput').value = card.title || '';
+      document.getElementById('cardIdeaInput').value = card.idea || '';
+      document.getElementById('cardStepsInput').value = (card.steps || []).join('\n');
+      document.getElementById('cardTrapInput').value = card.trap || '';
+      document.getElementById('cardTagsInput').value = (card.tags || []).join(' ');
+      renderEditorModulePills();
+      renderEditorThumbs();
+      switchTab('add');
+    }
+
+    async function saveCardFromEditor() {
+      const editId = document.getElementById('editCardId').value.trim();
+      const titleRaw = document.getElementById('cardTitleInput').value.trim();
+      const idea = document.getElementById('cardIdeaInput').value.trim();
+      const stepsRaw = document.getElementById('cardStepsInput').value.trim();
+      const trap = document.getElementById('cardTrapInput').value.trim();
+      const tagsRaw = document.getElementById('cardTagsInput').value.trim();
+
+      if (editorFrontImages.length === 0 && !titleRaw) {
+        showToast('请至少上传一张原题图片或填写题目摘要');
+        return;
+      }
+      if (!idea && !stepsRaw) {
+        showToast('请在底下填写破题思路或解题步骤');
+        return;
+      }
+
+      const steps = stepsRaw
+        ? stepsRaw.split(/\r?\n/).map((s) => s.replace(/^\s*\d+[\.\、\)\s]+/, '').trim()).filter(Boolean)
+        : [];
+      const tags = tagsRaw
+        ? tagsRaw.split(/[\s,，、#]+/).map((t) => t.trim()).filter(Boolean)
+        : [];
+      const now = Date.now();
+      const fallbackTitle = `${editorSelectedModule}错题 · ${getTodayKey()}`;
+
+      let card;
+      if (editId) {
+        const existing = allCards.find((c) => c.id === editId);
+        card = Object.assign({}, existing || {}, {
+          id: editId,
+          module: editorSelectedModule,
+          title: titleRaw || fallbackTitle,
+          frontImages: [...editorFrontImages],
+          backImages: [...editorBackImages],
+          idea,
+          steps,
+          trap,
+          tags,
+          updatedAt: now
+        });
+        const idx = allCards.findIndex((c) => c.id === editId);
+        if (idx >= 0) allCards[idx] = card; else allCards.push(card);
+      } else {
+        card = {
+          id: 'card-' + now + '-' + Math.random().toString(36).slice(2, 7),
+          module: editorSelectedModule,
+          title: titleRaw || fallbackTitle,
+          frontImages: [...editorFrontImages],
+          backImages: [...editorBackImages],
+          idea,
+          steps,
+          trap,
+          tags,
+          stability: 0,
+          difficulty: 5.0,
+          reps: 0,
+          lapses: 0,
+          dueAt: now,
+          lastReviewAt: 0,
+          createdAt: now,
+          updatedAt: now
+        };
+        allCards.unshift(card);
+      }
+
+      await dbSaveCard(card);
+      resetEditor();
+      rebuildDueQueue();
+      renderStatsAndPills();
+      renderLibraryView();
+      renderReviewStage();
+      switchTab('review');
+      showToast(editId ? '错题修改已保存' : '新错题已加入今日复习队列');
+      triggerAutoSyncIfEnabled();
+    }
+
+    async function deleteCardById(cardId) {
+      if (!confirm('确定从题库删除这道错题吗？')) return;
+      allCards = allCards.filter((c) => c.id !== cardId);
+      deletedTombstones[cardId] = Date.now();
+      await dbDeleteCard(cardId);
+      await dbSetMeta('deletedTombstones', deletedTombstones);
+      rebuildDueQueue();
+      renderStatsAndPills();
+      renderLibraryView();
+      renderReviewStage();
+      showToast('已删除该错题');
+      triggerAutoSyncIfEnabled();
+    }
+
+    function formatDueLabel(dueAt) {
+      const diff = (dueAt || 0) - Date.now();
+      if (diff <= 0) return '待立即复习';
+      const mins = Math.round(diff / 60000);
+      if (mins < 60) return `${mins}分钟后复习`;
+      const hrs = Math.round(mins / 60);
+      if (hrs < 24) return `${hrs}小时后复习`;
+      const days = Math.round(hrs / 24);
+      return `${days}天后复习`;
+    }
+
+    function renderLibraryView() {
+      const q = (document.getElementById('libSearchInput').value || '').trim().toLowerCase();
+      const listEl = document.getElementById('libraryList');
+      const filtered = allCards
+        .filter((c) => libModuleFilter === '全部' || c.module === libModuleFilter)
+        .filter((c) => {
+          if (!q) return true;
+          const hay = [c.title, c.module, c.idea, c.trap, ...(c.steps || []), ...(c.tags || [])].join(' ').toLowerCase();
+          return hay.includes(q);
+        })
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="glass-card" style="padding:24px;text-align:center;color:var(--text-muted);font-size:14px;">
+            没有找到匹配的错题卡片
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((c) => {
+        const thumbSrc = c.frontImages && c.frontImages[0] ? resolveImageSrc(c.frontImages[0]) : '';
+        const isDue = (c.dueAt || 0) <= Date.now();
+        return `
+          <div class="glass-card" style="padding:13px;">
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              ${thumbSrc ? `
+                <img src="${thumbSrc}" alt="缩略图" onclick="studySingleCard('${c.id}')" style="width:84px;height:72px;object-fit:cover;border-radius:10px;flex-shrink:0;background:#0f172a;cursor:pointer;border:1px solid var(--border-soft);" />
+              ` : ''}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;">
+                  <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);">${escapeHtml(c.module)}</span>
+                  <span style="font-size:11px;color:${isDue ? '#dc2626' : 'var(--text-muted)'};font-weight:600;">${formatDueLabel(c.dueAt)} · 已刷${c.reps || 0}次</span>
+                </div>
+                <div style="font-size:14px;font-weight:700;line-height:1.4;margin-bottom:4px;">${escapeHtml(c.title)}</div>
+                <div style="font-size:12px;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45;">
+                  💡 ${escapeHtml(c.idea || (c.steps && c.steps[0]) || '')}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid var(--border-soft);">
+              <button type="button" class="btn-secondary" style="padding:6px 11px;font-size:12px;" onclick="studySingleCard('${c.id}')">单练此题</button>
+              <button type="button" class="btn-secondary" style="padding:6px 11px;font-size:12px;" onclick="editCard('${c.id}')">编辑</button>
+              <button type="button" class="btn-secondary" style="padding:6px 11px;font-size:12px;color:#dc2626;" onclick="deleteCardById('${c.id}')">删除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Lightbox with live 90-degree rotation
+    let activeLightboxRef = null;
+    function openLightbox(cardId, side, idx, caption) {
+      const card = allCards.find((c) => c.id === cardId);
+      if (!card) return;
+      const arr = side === 'front' ? (card.frontImages || []) : (card.backImages || []);
+      const src = resolveImageSrc(arr[idx]);
+      if (!src) return;
+      activeLightboxRef = { cardId, side, idx };
+      lightboxDeg = 0;
+      const imgEl = document.getElementById('lightboxImg');
+      imgEl.src = src;
+      imgEl.style.transform = 'rotate(0deg)';
+      document.getElementById('lightboxCaption').textContent = caption || '放大预览';
+      document.getElementById('lightboxModal').classList.add('open');
+    }
+
+    function rotateLightboxImage(e) {
+      e.stopPropagation();
+      lightboxDeg = (lightboxDeg + 90) % 360;
+      document.getElementById('lightboxImg').style.transform = `rotate(${lightboxDeg}deg)`;
+    }
+
+    function closeLightbox(e) {
+      if (e.target.id === 'lightboxModal') forceCloseLightbox();
+    }
+    function forceCloseLightbox() {
+      document.getElementById('lightboxModal').classList.remove('open');
+    }
+
+    function closeCelebrateModal() {
+      document.getElementById('celebrateBackdrop').classList.remove('open');
+    }
+
+    // Tab Navigation
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.view-section').forEach((s) => s.classList.remove('active'));
+      const target = document.getElementById('view-' + tab);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('#bottomNav .nav-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === tab);
+      });
+      if (tab === 'library') renderLibraryView();
+      if (tab === 'review') {
+        renderStatsAndPills();
+        renderReviewStage();
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // Secret GitHub Gist Multi-File Media Sync (Mac + iPad + iPhone)
+    function saveSyncSettings() {
+      const token = document.getElementById('gistTokenInput').value.trim();
+      const gistId = document.getElementById('gistIdInput').value.trim();
+      const autoSync = document.getElementById('autoSyncToggle').checked;
+      const celebrate = document.getElementById('celebrateToggle').checked;
+      safeLSSet('gongkao_gist_token', token);
+      safeLSSet('gongkao_gist_id', gistId);
+      safeLSSet('gongkao_auto_sync', autoSync ? '1' : '0');
+      safeLSSet('gongkao_celebrate', celebrate ? '1' : '0');
+    }
+
+    function loadSyncSettings() {
+      document.getElementById('gistTokenInput').value = safeLSGet('gongkao_gist_token') || '';
+      document.getElementById('gistIdInput').value = safeLSGet('gongkao_gist_id') || '';
+      document.getElementById('autoSyncToggle').checked = safeLSGet('gongkao_auto_sync') === '1';
+      const cel = safeLSGet('gongkao_celebrate');
+      document.getElementById('celebrateToggle').checked = cel === null ? true : cel === '1';
+      const lastSync = safeLSGet('gongkao_last_sync_text');
+      if (lastSync) {
+        document.getElementById('lastSyncInfo').textContent = lastSync;
+        document.getElementById('syncBadgeText').textContent = lastSync;
+      }
+    }
+
+    function handleQuickSyncClick() {
+      const token = (safeLSGet('gongkao_gist_token') || '').trim();
+      if (!token) {
+        switchTab('sync');
+        showToast('请先填入 GitHub Gist Token 以启用跨端云同步');
+        return;
+      }
+      syncWithGist('merge');
+    }
+
+    function triggerAutoSyncIfEnabled() {
+      if (safeLSGet('gongkao_auto_sync') !== '1') return;
+      const token = (safeLSGet('gongkao_gist_token') || '').trim();
+      if (!token) return;
+      clearTimeout(window.__autoSyncTimer);
+      window.__autoSyncTimer = setTimeout(() => {
+        syncWithGist('merge', true);
+      }, 1500);
+    }
+
+    function mergeStates(remoteData, localCards, localTombstones) {
+      const mergedTombstones = Object.assign({}, remoteData.tombstones || {}, localTombstones || {});
+      const map = new Map();
+
+      for (const rc of (remoteData.cards || [])) {
+        if (!rc || !rc.id) continue;
+        const delTs = mergedTombstones[rc.id] || 0;
+        if (delTs > (rc.updatedAt || 0)) continue;
+        map.set(rc.id, rc);
+      }
+
+      for (const lc of localCards) {
+        if (!lc || !lc.id) continue;
+        const delTs = mergedTombstones[lc.id] || 0;
+        if (delTs > (lc.updatedAt || 0)) continue;
+        const existing = map.get(lc.id);
+        if (!existing || (lc.updatedAt || 0) >= (existing.updatedAt || 0)) {
+          map.set(lc.id, lc);
+        }
+      }
+
+      return {
+        cards: Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)),
+        tombstones: mergedTombstones
+      };
+    }
+
+    async function fetchGistFileText(fileObj) {
+      if (!fileObj) return null;
+      if (!fileObj.truncated && typeof fileObj.content === 'string') {
+        return fileObj.content;
+      }
+      if (fileObj.raw_url) {
+        const res = await fetch(fileObj.raw_url, { cache: 'no-store' });
+        return await res.text();
+      }
+      return fileObj.content || null;
+    }
+
+    async function syncWithGist(mode = 'merge', silent = false) {
+      const token = document.getElementById('gistTokenInput').value.trim();
+      let gistId = document.getElementById('gistIdInput').value.trim();
+      if (!token) {
+        if (!silent) showToast('请先填写 GitHub Token');
+        return;
+      }
+
+      const headers = {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      };
+
+      if (!silent) showToast('正在连接云端同步...');
+      document.getElementById('quickSyncIcon').textContent = '⏳';
+
+      try {
+        let gistObj = null;
+        if (gistId) {
+          const r = await fetch(`https://api.github.com/gists/${gistId}`, { headers, cache: 'no-store' });
+          if (r.ok) gistObj = await r.json();
+        } else {
+          const listRes = await fetch('https://api.github.com/gists?per_page=100', { headers, cache: 'no-store' });
+          if (!listRes.ok) throw new Error('Token 验证失败或网络异常');
+          const list = await listRes.json();
+          const found = list.find((g) => g.files && g.files[GIST_INDEX_FILENAME]);
+          if (found) {
+            gistId = found.id;
+            document.getElementById('gistIdInput').value = gistId;
+            safeLSSet('gongkao_gist_id', gistId);
+            const r = await fetch(`https://api.github.com/gists/${gistId}`, { headers, cache: 'no-store' });
+            if (r.ok) gistObj = await r.json();
+          }
+        }
+
+        let finalCards = [...allCards];
+        let finalTombstones = Object.assign({}, deletedTombstones);
+
+        if (gistObj && mode === 'merge' && gistObj.files && gistObj.files[GIST_INDEX_FILENAME]) {
+          const indexText = await fetchGistFileText(gistObj.files[GIST_INDEX_FILENAME]);
+          if (indexText) {
+            const indexJson = JSON.parse(indexText);
+            const mediaPool = {};
+            const mediaFiles = indexJson.mediaFiles || [];
+            for (const mf of mediaFiles) {
+              if (gistObj.files[mf]) {
+                const mText = await fetchGistFileText(gistObj.files[mf]);
+                if (mText) Object.assign(mediaPool, JSON.parse(mText));
+              }
+            }
+            const hydratedRemoteCards = (indexJson.cards || []).map((c) => ({
+              ...c,
+              frontImages: (c.frontImages || []).map((ref) => mediaPool[ref] || ref),
+              backImages: (c.backImages || []).map((ref) => mediaPool[ref] || ref)
+            }));
+            const merged = mergeStates(
+              { cards: hydratedRemoteCards, tombstones: indexJson.tombstones || {} },
+              allCards,
+              deletedTombstones
+            );
+            finalCards = merged.cards;
+            finalTombstones = merged.tombstones;
+          }
+        }
+
+        // Pack custom data:image base64 strings into chunked media files (~700KB each)
+        const mediaChunks = [];
+        let curChunk = {};
+        let curChunkBytes = 0;
+        let mediaCounter = 0;
+
+        const packImageRef = (ref) => {
+          if (!ref || ref.startsWith('seed:')) return ref;
+          mediaCounter += 1;
+          const mKey = `media_item_${mediaCounter}`;
+          if (curChunkBytes + ref.length > 700000 && Object.keys(curChunk).length > 0) {
+            mediaChunks.push(curChunk);
+            curChunk = {};
+            curChunkBytes = 0;
+          }
+          curChunk[mKey] = ref;
+          curChunkBytes += ref.length;
+          return mKey;
+        };
+
+        const strippedCards = finalCards.map((c) => ({
+          ...c,
+          frontImages: (c.frontImages || []).map(packImageRef),
+          backImages: (c.backImages || []).map(packImageRef)
+        }));
+        if (Object.keys(curChunk).length > 0) mediaChunks.push(curChunk);
+
+        const mediaFileNames = mediaChunks.map((_, i) => `${GIST_MEDIA_PREFIX}${String(i + 1).padStart(2, '0')}.json`);
+        const filesPayload = {};
+        filesPayload[GIST_INDEX_FILENAME] = {
+          content: JSON.stringify({
+            version: 1,
+            updatedAt: Date.now(),
+            tombstones: finalTombstones,
+            mediaFiles: mediaFileNames,
+            cards: strippedCards
+          }, null, 2)
+        };
+        mediaChunks.forEach((chunkObj, idx) => {
+          filesPayload[mediaFileNames[idx]] = { content: JSON.stringify(chunkObj) };
+        });
+
+        // Clean up stale media chunk files if count shrank
+        if (gistObj && gistObj.files) {
+          Object.keys(gistObj.files).forEach((fname) => {
+            if (fname.startsWith(GIST_MEDIA_PREFIX) && !filesPayload[fname]) {
+              filesPayload[fname] = null;
+            }
+          });
+        }
+
+        let writeRes;
+        if (gistId) {
+          writeRes = await fetch(`https://api.github.com/gists/${gistId}`, {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify({ description: '公考Anki跨端同步库 (Mac/iPad/iPhone)', files: filesPayload })
+          });
+        } else {
+          writeRes = await fetch('https://api.github.com/gists', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ description: '公考Anki跨端同步库 (Mac/iPad/iPhone)', public: false, files: filesPayload })
+          });
+        }
+
+        if (!writeRes.ok) throw new Error('写入 Gist 失败，请检查 Token 的 gist 权限');
+        const savedGist = await writeRes.json();
+        document.getElementById('gistIdInput').value = savedGist.id;
+        safeLSSet('gongkao_gist_id', savedGist.id);
+
+        // Persist merged cards locally
+        allCards = finalCards;
+        deletedTombstones = finalTombstones;
+        await dbSetMeta('deletedTombstones', deletedTombstones);
+        if (dbInstance) {
+          const tx = dbInstance.transaction(STORE_CARDS, 'readwrite');
+          const store = tx.objectStore(STORE_CARDS);
+          store.clear();
+          for (const c of allCards) store.put(c);
+        } else {
+          try { safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(allCards)); } catch (e) {}
+        }
+
+        const nowTime = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        const statusStr = `已云端同步 ${allCards.length} 题 (${nowTime})`;
+        safeLSSet('gongkao_last_sync_text', statusStr);
+        document.getElementById('lastSyncInfo').textContent = statusStr;
+        document.getElementById('syncBadgeText').textContent = statusStr;
+        document.getElementById('quickSyncIcon').textContent = '☁️';
+
+        rebuildDueQueue();
+        renderStatsAndPills();
+        renderLibraryView();
+        renderReviewStage();
+        if (!silent) showToast(`同步成功（共 ${allCards.length} 道错题）`);
+      } catch (err) {
+        document.getElementById('quickSyncIcon').textContent = '⚠️';
+        if (!silent) showToast(err.message || '同步失败');
+      }
+    }
+
+    // Export / Import JSON & Anki TSV
+    function exportFullJson() {
+      const hydrated = allCards.map((c) => ({
+        ...c,
+        frontImages: (c.frontImages || []).map(resolveImageSrc),
+        backImages: (c.backImages || []).map(resolveImageSrc)
+      }));
+      const blob = new Blob([JSON.stringify({ version: 1, exportedAt: Date.now(), cards: hydrated }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `公考Anki备份_${getTodayKey()}.json`;
+      a.click();
+      showToast('已导出全量备份 JSON');
+    }
+
+    function importFullJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const incoming = Array.isArray(parsed) ? parsed : (parsed.cards || []);
+          const merged = mergeStates({ cards: incoming, tombstones: {} }, allCards, deletedTombstones);
+          allCards = merged.cards;
+          for (const c of allCards) await dbSaveCard(c);
+          rebuildDueQueue();
+          renderStatsAndPills();
+          renderLibraryView();
+          renderReviewStage();
+          showToast(`导入合并完成，当前共 ${allCards.length} 题`);
+        } catch (e) {
+          showToast('JSON 文件解析失败');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportAnkiTsv() {
+      const rows = allCards.map((c) => {
+        const front = `[${c.module}] ${c.title}`.replace(/\t|\n/g, ' ');
+        const stepsStr = (c.steps || []).map((s, i) => `${i + 1}. ${s}`).join('<br>');
+        const back = `<b>核心思路：</b>${c.idea || ''}<br><br><b>解题步骤：</b><br>${stepsStr}${c.trap ? `<br><br><b>避坑：</b>${c.trap}` : ''}`.replace(/\t|\n/g, ' ');
+        const tags = [c.module, ...(c.tags || [])].join(' ');
+        return `${front}\t${back}\t${tags}`;
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/tab-separated-values;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Anki导入包_${getTodayKey()}.tsv`;
+      a.click();
+      showToast('已导出标准 Anki TSV 文件');
+    }
+
+    async function restoreSeedCards() {
+      const seeds = buildDefaultSeedCards();
+      for (const sc of seeds) {
+        delete deletedTombstones[sc.id];
+        const idx = allCards.findIndex((c) => c.id === sc.id);
+        if (idx >= 0) allCards[idx] = sc; else allCards.push(sc);
+        await dbSaveCard(sc);
+      }
+      await dbSetMeta('deletedTombstones', deletedTombstones);
+      isCramMode = false;
+      isFlipped = false;
+      rebuildDueQueue();
+      renderStatsAndPills();
+      renderLibraryView();
+      renderReviewStage();
+      switchTab('review');
+      showToast('已恢复内置 3 道资料分析真题');
+    }
+
+    // Clipboard Paste & Drag-Drop Listeners + Keyboard Shortcuts
+    function setupGlobalShortcuts() {
+      window.addEventListener('paste', async (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        const imgFiles = [];
+        for (const item of Array.from(items)) {
+          if (item.type && item.type.startsWith('image/')) {
+            const f = item.getAsFile();
+            if (f) imgFiles.push(f);
+          }
+        }
+        if (imgFiles.length > 0) {
+          if (currentTab !== 'add') switchTab('add');
+          await handleImageFiles(imgFiles, 'front');
+        }
+      });
+
+      const dz = document.getElementById('frontDropzone');
+      if (dz) {
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+        dz.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          dz.classList.remove('dragover');
+          if (e.dataTransfer && e.dataTransfer.files) {
+            await handleImageFiles(e.dataTransfer.files, 'front');
+          }
+        });
+      }
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (document.getElementById('lightboxModal').classList.contains('open')) {
+          if (e.key === 'Escape') forceCloseLightbox();
+          return;
+        }
+        if (currentTab !== 'review' || !currentReviewCard) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (!isFlipped) flipCurrentCard();
+        } else if (isFlipped) {
+          if (e.key === '1') rateCurrentCard('again');
+          if (e.key === '2') rateCurrentCard('hard');
+          if (e.key === '3') rateCurrentCard('good');
+          if (e.key === '4') rateCurrentCard('easy');
+        }
+      });
+    }
+
+    async function bootstrap() {
+      const initTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyThemeUI(initTheme);
+      loadSyncSettings();
+      renderEditorModulePills();
+      setupGlobalShortcuts();
+
+      dbInstance = await openDatabase();
+      deletedTombstones = await dbGetMeta('deletedTombstones', {});
+      todayStats = await dbGetMeta('todayStats', { date: getTodayKey(), count: 0 });
+      const seededFlag = await dbGetMeta('seeded_v1', false);
+      allCards = await dbGetAllCards();
+
+      if (!seededFlag && allCards.length === 0) {
+        const seeds = buildDefaultSeedCards();
+        for (const sc of seeds) {
+          allCards.push(sc);
+          await dbSaveCard(sc);
+        }
+        await dbSetMeta('seeded_v1', true);
+      }
+
+      rebuildDueQueue();
+      renderStatsAndPills();
+      renderReviewStage();
+      renderLibraryView();
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
