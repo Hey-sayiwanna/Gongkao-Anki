@@ -96,7 +96,8 @@
       margin: 0;
       padding: 0;
       padding-top: calc(50px + env(safe-area-inset-top, 0px));
-      padding-bottom: calc(74px + env(safe-area-inset-bottom, 8px));
+      padding-bottom: calc(88px + env(safe-area-inset-bottom, 10px));
+      overscroll-behavior-y: none;
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Helvetica Neue", sans-serif;
       font-variant-numeric: tabular-nums;
@@ -401,7 +402,7 @@
 
     .rating-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
     .rate-btn {
@@ -434,35 +435,36 @@
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
-      bottom: calc(10px + env(safe-area-inset-bottom, 6px));
+      bottom: max(6px, calc(env(safe-area-inset-bottom, 6px) - 8px));
       z-index: 45;
       background: var(--nav-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      padding: 4px;
+      border-radius: 26px;
+      padding: 6px 7px;
       display: flex;
       align-items: center;
-      gap: 4px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
-      width: min(92vw, 396px);
+      gap: 6px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.26);
+      width: min(calc(100vw - 16px), 480px);
     }
     .nav-tab {
       flex: 1;
+      min-height: 48px;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 8px 6px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 11px 8px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 5px;
       white-space: nowrap;
     }
     .nav-tab.active {
@@ -605,10 +607,29 @@
       color: var(--text-secondary);
       white-space: nowrap;
     }
+    #view-review.active {
+      position: fixed;
+      top: calc(48px + env(safe-area-inset-top, 0px));
+      left: 0;
+      right: 0;
+      bottom: calc(66px + max(6px, calc(env(safe-area-inset-bottom, 6px) - 8px)));
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 8px 12px 2px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 20;
+    }
+    #reviewStage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
     .one-screen-card {
-      height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px);
-      min-height: 450px;
-      max-height: 740px;
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -617,7 +638,6 @@
     }
     @media (min-width: 700px) {
       .one-screen-card {
-        max-height: 780px;
         padding: 16px 18px;
       }
     }
@@ -697,10 +717,14 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      touch-action: pan-y;
       padding-right: 2px;
+      padding-bottom: 4px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       scrollbar-width: thin;
     }
     .subtab-pill {
@@ -743,15 +767,12 @@
     <div class="topbar-inner">
       <div style="display:flex;align-items:center;gap:9px;min-width:0;">
         <img src="./icon-192.png?v=6" alt="icon" style="width:28px;height:28px;border-radius:7px;flex-shrink:0;" />
-        <div style="min-width:0;">
-          <div style="font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;">公考Anki</div>
-          <div id="syncBadgeText" style="font-size:11px;color:var(--text-muted);white-space:nowrap;">本地已就绪 · 支持 Mac / iPad / iPhone 同步</div>
-        </div>
+        <div style="font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;">公考Anki</div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
         <button id="quickSyncTopBtn" class="btn-secondary" style="padding:6px 11px;font-size:12px;" onclick="handleQuickSyncClick()" title="云同步">
           <span id="quickSyncIcon">☁️</span>
-          <span>同步</span>
+          <span id="quickSyncLabel">同步</span>
         </button>
         <button id="themeToggleBtn" class="theme-btn" onclick="toggleTheme()" aria-label="切换深浅色">
           <span id="themeIcon" style="font-size:15px;">🌙</span>
@@ -910,7 +931,7 @@
         </div>
 
         <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--bg-subtle);margin-bottom:12px;cursor:pointer;">
-          <span style="font-size:13px;font-weight:500;">自动云同步（打开软件拉取 + 录题/打分0.8秒后上传 + 断网重连补传）</span>
+          <span style="font-size:13px;font-weight:500;">自动云同步</span>
           <input id="autoSyncToggle" type="checkbox" style="width:18px;height:18px;" onchange="saveSyncSettings()" />
         </label>
 
@@ -942,7 +963,7 @@
         </label>
         <div style="font-size:12px;color:var(--text-muted);line-height:1.6;margin-top:12px;">
           • <strong>iPad / iPhone 安装</strong>：Safari 打开 GitHub Pages 网址 → 点分享图标 → 选“添加到主屏幕”。<br/>
-          • <strong>Mac 快捷键</strong>：按 <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> 预选答案，按 <kbd>Space</kbd> 翻开核对，翻开后按 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 打分。
+          • <strong>Mac 快捷键</strong>：按 <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> 预选答案，按 <kbd>Space</kbd> 翻开核对，翻开后按 <kbd>1</kbd> 没记住、<kbd>2</kbd> 模糊、<kbd>3</kbd> 记住了。
         </div>
       </div>
     </section>
@@ -964,7 +985,7 @@
     </button>
     <button class="nav-tab" data-nav="sync" onclick="switchTab('sync')">
       <span style="font-size:16px;">🔄</span>
-      <span>同步</span>
+      <span id="quickSyncLabel">同步</span>
     </button>
   </nav>
 
@@ -1105,12 +1126,12 @@
           answer: 'D',
           frontImages: ['seed:q1-material'],
           backImages: ['seed:q1-back'],
-          idea: '单产 = 产量 ÷ 面积（两数之比/平均数），升降看分子增速 a 与分母增速 b 谁大，而非看单个分子正负。2018、2020、2021、2022 四年“一正一负”可秒判；2019 年产量和面积同时下降（a、b 同负），且基期相差近 4 倍（1798 对比 476），需除以各自基期或对齐倍数比较相对跌幅。',
+          idea: '单产 = 产量÷面积（两数之比），升降看分子增速 a 与分母增速 b 谁大。一正一负直接秒；2019 年同负且分母差近 4 倍，须比相对跌幅。',
           steps: [
-            '先判“一正一负”年份：2018、2020、2021、2022 四年均为产量升（a 为正）、面积降（b 为负），正数大于负数，单产必涨（共 4 个）。',
-            '再看 2019 年“同负”年份：产量 1778 - 1798 = -20，面积 467 - 476 = -9。两者同负不能只看正负，也不能直接比 -20 和 -9。',
-            '比较相对跌幅：产量增速 a = -20 ÷ 1798 ≈ -1.11%，面积增速 b = -9 ÷ 476 ≈ -1.89%。（考场口算：1798 约为 476 的不到 4 倍，把面积放大 4 倍相当于在 1904 里掉 36，比产量在 1798 里掉 20 跌得更狠）。',
-            '得出结论：面积缩水更快、总产掉得更慢，-1.11% 高于 -1.89%（满足 a > b），2019 年单产依然同比增长，合计 5 个年份，选 D。'
+            '18/20/21/22 四年：产量升(a>0)、面积降(b<0)，正必大于负，单产必涨（4个）。',
+            '2019 年同负：产量 -20（基期1798），面积 -9（基期476），不能只看正负或比绝对值。',
+            '放缩秒比：把面积×4 对齐基期，相当于 1904 里掉 36，比产量掉 20 跌更狠（a≈-1.1% > b≈-1.9%）。',
+            '结论：2019 年满足 a > b 单产仍涨，共 5 个年份，选 D。'
           ],
           trap: '同正或同负时不能只看差值正负或直接比绝对变化量，必须除以各自基期（或倍数对齐分母）比较相对变化幅度。',
           tags: ['两数之比', '平均数升降'],
@@ -1136,11 +1157,11 @@
           answer: 'D',
           frontImages: ['seed:q23-material'],
           backImages: [],
-          idea: '全部机动车（1688万，+1.9%）= 汽车（1175万，+5.8%）+ 非汽车（513万，求 r）。不硬算两个四位数基期，直接用“混合增长率跷跷板（整体居中 + 量大量小距离成反比）”5 秒口算锁定区间。',
+          idea: '机动车（1688万，+1.9%）= 汽车（1175万，+5.8%）+ 非汽车（513万，求r）。用“混合增长率跷跷板（整体居中 + 量大量小距离反比）”5秒秒杀。',
           steps: [
-            '整体居中定方向：整体增速 +1.9% 夹在汽车（+5.8%）与非汽车（r）之间。汽车比整体高出 5.8% - 1.9% = 3.9 个百分点，非汽车 r 必在 +1.9% 左侧。',
-            '量大量小定远近：汽车现期（1175万）是非汽车（513万）的约 2.3 倍。体量大离支点近、体量小离支点远，非汽车往左偏离的距离必然超过 3.9 个百分点。',
-            '跨过分界线秒选：从支点 +1.9% 往左退超过 3.9 个百分点，哪怕只退 3.9 个百分点都已到 1.9% - 3.9% = -2.0%，退得更多则必然低于 -2%（精算约 -6.0%），即减少了 2% 以上，选 D。'
+            '居中定方向：整体 +1.9% 居中，汽车 +5.8% 右偏了 3.9 个百分点，非汽车 r 必在 +1.9% 左侧。',
+            '量大量小定距离：汽车（1175万）是非汽车（513万）的 2.3 倍，量小偏得远，非汽车左偏必超 3.9 个百分点。',
+            '口算锁定：从 +1.9% 往左退超 3.9 个百分点（1.9% - 3.9% = -2.0%），结果必低于 -2%（精算约 -6%），选 D。'
           ],
           trap: '选项以 2% 为界正是按 1.9% - (5.8% - 1.9%) = -2.0% 设计的跷跷板秒杀点，无需硬列竖式算基期。',
           tags: ['混合增长率', '跷跷板法'],
@@ -1166,14 +1187,14 @@
           answer: 'C',
           frontImages: ['seed:q23-material'],
           backImages: ['seed:q3-note'],
-          idea: '核对手写笔记【标志 1·同一个比重 + 2·与上年比 + 3·百分点，缺一不可】：本题对比的是“6月末保有量占比”与“上半年新注册占比”两个不同现期指标，无“比上年同期”，不套两期比重公式，全文增长率皆为干扰项，直接估两个现期比重相减。',
+          idea: '核对笔记【1·同一个比重 + 2·与上年比 + 3·百分点】：本题对比“保有占比”与“新注册占比”两个现期指标，无视所有增长率，凑整口算两现期比重相减。',
           steps: [
-            '断句辨析题型：两个时间均为 2023 年现期且主语不同，无视 61.8%、41.6%、5.8% 等增长率，直接算两个现期比重之差。',
-            '凑整估前半句（换算亿与万）：新能源保有量 1620 万辆 ÷ 汽车保有量 3.28 亿辆（32800 万辆）= 16.2 / 328。328 的 10% 为 32.8，折半（5%）为 16.4，秒估为 5%。',
-            '凑整估后半句（认准汽车1175）：新注册新能源 313 万辆 ÷ 新注册汽车 1175 万辆。把分母 1175 看作 1200，313 ÷ 12 ≈ 26%，因分母略微放大，真实值接近 27%（26.6%）。',
+            '辨题型：两处均为 2023 年现期且主语不同，不套两期比重公式，无视增长率干扰项。',
+            '估前半句（换算亿万）：1620万 ÷ 3.28亿(32800万) = 16.2/328，328 的 5% 为 16.4，秒估 5%。',
+            '估后半句（认准汽车）：313万 ÷ 1175万，分母看作 1200 得 313÷12≈26%，略回调近 27%。',
             '口算作差：27% - 5% = 22 个百分点，选 C。'
           ],
-          trap: '注意两处细节：① 保有量单位一万一亿（1620万 对比 3.28亿=32800万）；② 后半句分母是“新注册汽车 1175 万”，勿抓成第一句“新注册机动车 1688 万”。',
+          trap: '双重细节：① 保有量一万一亿（1620万 vs 3.28亿=32800万）；② 分母是新注册汽车 1175 万，勿抓成新注册机动车 1688 万。',
           tags: ['现期比重差', '两期比重辨析'],
           stability: 0,
           difficulty: 5.8,
@@ -1268,38 +1289,52 @@
       });
     }
 
-    function previewIntervals(card) {
+    function computeNextSchedule(card, choice) {
       const s = Number(card.stability || 0);
       const d = Number(card.difficulty || 5.0);
-      if (!card.reps || s <= 0) {
+      if (choice === 'forgot') {
         return {
-          again: { mins: 10, label: '10分钟', nextS: 0.25, nextD: Math.min(10, d + 0.8) },
-          hard:  { mins: 1440, label: '1天', nextS: 1.0, nextD: Math.min(10, d + 0.3) },
-          good:  { mins: 4320, label: '3天', nextS: 3.0, nextD: d },
-          easy:  { mins: 10080, label: '7天', nextS: 7.0, nextD: Math.max(1, d - 0.5) }
+          mins: 10,
+          nextS: 0.25,
+          nextD: Math.min(10, d + 0.9),
+          isRelearn: true
         };
       }
-      const hardDays = Math.max(1, Math.round(s * 1.25));
-      const goodDays = Math.max(hardDays + 1, Math.round(s * (2.5 - (d - 5) * 0.12)));
-      const easyDays = Math.max(goodDays + 2, Math.round(s * 3.4));
+      if (choice === 'fuzzy') {
+        // "模糊就是重来": schedule immediate short-interval re-review while keeping partial memory trace
+        return {
+          mins: 15,
+          nextS: s > 0 ? Math.max(0.5, Number((s * 0.5).toFixed(2))) : 0.5,
+          nextD: Math.min(10, d + 0.4),
+          isRelearn: true
+        };
+      }
+      // choice === 'remembered' (记住了): automatic FSRS forgetting-curve progression
+      let nextDays;
+      if (!card.reps || s < 1) {
+        nextDays = s >= 0.45 ? 1 : 2;
+      } else {
+        const growth = Math.max(1.6, 2.7 - (d - 5) * 0.15);
+        nextDays = Math.max(Math.round(s) + 1, Math.round(s * growth));
+      }
       return {
-        again: { mins: 10, label: '10分钟', nextS: Math.max(0.5, s * 0.35), nextD: Math.min(10, d + 0.8) },
-        hard:  { mins: hardDays * 1440, label: `${hardDays}天`, nextS: hardDays, nextD: Math.min(10, d + 0.3) },
-        good:  { mins: goodDays * 1440, label: `${goodDays}天`, nextS: goodDays, nextD: Math.max(1, d - 0.1) },
-        easy:  { mins: easyDays * 1440, label: `${easyDays}天`, nextS: easyDays, nextD: Math.max(1, d - 0.5) }
+        mins: nextDays * 1440,
+        nextS: nextDays,
+        nextD: Math.max(1, Number((d - 0.15).toFixed(2))),
+        isRelearn: false
       };
     }
 
-    async function rateCurrentCard(grade) {
+    async function rateCurrentCard(choice) {
       if (!currentReviewCard) return;
       const card = allCards.find((c) => c.id === currentReviewCard.id);
       if (!card) return;
-      const plan = previewIntervals(card)[grade];
+      const plan = computeNextSchedule(card, choice);
       const now = Date.now();
       card.stability = plan.nextS;
       card.difficulty = plan.nextD;
       card.reps = (card.reps || 0) + 1;
-      if (grade === 'again') card.lapses = (card.lapses || 0) + 1;
+      if (plan.isRelearn) card.lapses = (card.lapses || 0) + 1;
       card.lastReviewAt = now;
       card.dueAt = now + plan.mins * 60 * 1000;
       card.updatedAt = now;
@@ -1313,9 +1348,17 @@
       const wasDueBefore = reviewQueue.length;
       if (isCramMode) {
         reviewQueue.shift();
-        if (grade === 'again') reviewQueue.push(card);
+        if (plan.isRelearn) reviewQueue.push(card);
       } else {
-        rebuildDueQueue();
+        // Remove current front of queue; if '没记住' or '模糊' and not re-queued yet this pass, append to end of today's session once so user reinforces it right away!
+        reviewQueue.shift();
+        if (plan.isRelearn && !card.__requeuedOnce) {
+          card.__requeuedOnce = true;
+          reviewQueue.push(card);
+        } else {
+          delete card.__requeuedOnce;
+          if (reviewQueue.length === 0) rebuildDueQueue();
+        }
       }
 
       isFlipped = false;
@@ -1475,7 +1518,6 @@
       }
 
       const card = currentReviewCard;
-      const intervals = previewIntervals(card);
       const tagsHtml = (card.tags || []).slice(0, 2).map((t) =>
         `<span style="font-size:11px;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-weight:600;white-space:nowrap;">#${escapeHtml(t)}</span>`
       ).join('');
@@ -1623,24 +1665,17 @@
             `}
           </div>
 
-          <!-- Fixed Thumb-Zone 4-Grade Rating Bar -->
-          <div style="margin-top:8px;padding-top:7px;border-top:1px solid var(--border-soft);flex-shrink:0;">
+          <!-- Fixed Thumb-Zone 3-Button Memory Bar (No Days Clutter!) -->
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-soft);flex-shrink:0;">
             <div class="rating-grid">
-              <button type="button" class="rate-btn rate-again" style="padding:7px 4px;border-radius:11px;" onclick="rateCurrentCard('again')">
-                <span class="rate-title" style="font-size:13px;">重来</span>
-                <span class="rate-sub">${intervals.again.label}</span>
+              <button type="button" class="rate-btn rate-again" style="min-height:44px;padding:10px 6px;border-radius:13px;" onclick="rateCurrentCard('forgot')">
+                <span class="rate-title" style="font-size:14.5px;">没记住</span>
               </button>
-              <button type="button" class="rate-btn rate-hard" style="padding:7px 4px;border-radius:11px;" onclick="rateCurrentCard('hard')">
-                <span class="rate-title" style="font-size:13px;">困难</span>
-                <span class="rate-sub">${intervals.hard.label}</span>
+              <button type="button" class="rate-btn rate-hard" style="min-height:44px;padding:10px 6px;border-radius:13px;" onclick="rateCurrentCard('fuzzy')">
+                <span class="rate-title" style="font-size:14.5px;">模糊</span>
               </button>
-              <button type="button" class="rate-btn rate-good" style="padding:7px 4px;border-radius:11px;" onclick="rateCurrentCard('good')">
-                <span class="rate-title" style="font-size:13px;">良好</span>
-                <span class="rate-sub">${intervals.good.label}</span>
-              </button>
-              <button type="button" class="rate-btn rate-easy" style="padding:7px 4px;border-radius:11px;" onclick="rateCurrentCard('easy')">
-                <span class="rate-title" style="font-size:13px;">简单</span>
-                <span class="rate-sub">${intervals.easy.label}</span>
+              <button type="button" class="rate-btn rate-easy" style="min-height:44px;padding:10px 6px;border-radius:13px;" onclick="rateCurrentCard('remembered')">
+                <span class="rate-title" style="font-size:14.5px;">记住了</span>
               </button>
             </div>
           </div>
@@ -2041,7 +2076,7 @@
       const lastSync = safeLSGet('gongkao_last_sync_text');
       if (lastSync) {
         document.getElementById('lastSyncInfo').textContent = lastSync;
-        document.getElementById('syncBadgeText').textContent = lastSync;
+        const _sb = document.getElementById('syncBadgeText'); if (_sb) _sb.textContent = lastSync;
       }
     }
 
@@ -2064,7 +2099,7 @@
       __hasUnsyncedLocal = true;
       const token = (safeLSGet('gongkao_gist_token') || '').trim();
       if (token) {
-        document.getElementById('syncBadgeText').textContent = '🟠 有新修改待云同步';
+        document.getElementById('quickSyncLabel').textContent = '待同步';
       }
     }
 
@@ -2126,7 +2161,7 @@
         return;
       }
       __syncInFlight = true;
-      document.getElementById('syncBadgeText').textContent = '⏳ 正在云同步...';
+      document.getElementById('quickSyncLabel').textContent = '同步中';
 
       const headers = {
         'Accept': 'application/vnd.github+json',
@@ -2259,7 +2294,7 @@
         const statusStr = `🟢 已云同步 ${allCards.length} 题 (${nowTime})`;
         safeLSSet('gongkao_last_sync_text', statusStr);
         document.getElementById('lastSyncInfo').textContent = statusStr;
-        document.getElementById('syncBadgeText').textContent = statusStr;
+        document.getElementById('quickSyncLabel').textContent = '已同步';
         document.getElementById('quickSyncIcon').textContent = '☁️';
 
         rebuildDueQueue();
@@ -2269,7 +2304,7 @@
         if (!silent) showToast(`同步成功（共 ${allCards.length} 道错题）`);
       } catch (err) {
         document.getElementById('quickSyncIcon').textContent = '⚠️';
-        document.getElementById('syncBadgeText').textContent = '🔴 同步未成功 · 点右侧重试';
+        document.getElementById('quickSyncLabel').textContent = '重试';
         showToast('⚠️ 云同步未成功，请检查网络或点右上角同步重试');
       } finally {
         __syncInFlight = false;
@@ -2376,10 +2411,9 @@
           e.preventDefault();
           if (!isFlipped) flipCurrentCard(); else unflipCard();
         } else if (isFlipped) {
-          if (e.key === '1') rateCurrentCard('again');
-          if (e.key === '2') rateCurrentCard('hard');
-          if (e.key === '3') rateCurrentCard('good');
-          if (e.key === '4') rateCurrentCard('easy');
+          if (e.key === '1') rateCurrentCard('forgot');
+          if (e.key === '2') rateCurrentCard('fuzzy');
+          if (e.key === '3') rateCurrentCard('remembered');
         }
       });
     }
@@ -2394,7 +2428,7 @@
       dbInstance = await openDatabase();
       deletedTombstones = await dbGetMeta('deletedTombstones', {});
       todayStats = await dbGetMeta('todayStats', { date: getTodayKey(), count: 0 });
-      const cleanSeededV3 = await dbGetMeta('seeded_clean_v3', false);
+      const cleanSeededV3 = await dbGetMeta('seeded_clean_v6', false);
       allCards = await dbGetAllCards();
 
       // Upgrade built-in 3 seed cards to clean ABCD spoiler-free format automatically
@@ -2421,7 +2455,7 @@
             await dbSaveCard(sc);
           }
         }
-        await dbSetMeta('seeded_clean_v3', true);
+        await dbSetMeta('seeded_clean_v6', true);
       }
 
       rebuildDueQueue();
