@@ -96,8 +96,8 @@
       margin: 0;
       padding: 0;
       padding-top: calc(50px + env(safe-area-inset-top, 0px));
-      padding-bottom: calc(88px + env(safe-area-inset-bottom, 10px));
-      overscroll-behavior-y: none;
+      padding-bottom: calc(70px + max(8px, calc(env(safe-area-inset-bottom, 10px) - 4px)));
+      -webkit-overflow-scrolling: touch;
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Helvetica Neue", sans-serif;
       font-variant-numeric: tabular-nums;
@@ -134,7 +134,10 @@
     .app-container {
       max-width: 880px;
       margin: 0 auto;
-      padding: 8px 12px 10px;
+      padding: 8px 12px 0px;
+    }
+    .view-section > :last-child {
+      margin-bottom: 0 !important;
     }
 
     .glass-card {
@@ -671,14 +674,20 @@
       top: calc(48px + env(safe-area-inset-top, 0px));
       left: 0;
       right: 0;
-      bottom: calc(72px + max(8px, calc(env(safe-area-inset-bottom, 10px) - 4px)));
+      bottom: calc(70px + max(8px, calc(env(safe-area-inset-bottom, 10px) - 4px)));
       max-width: 880px;
       margin: 0 auto;
-      padding: 8px 12px 2px;
+      padding: 8px 12px 0px;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      overflow: visible;
       z-index: 20;
+    }
+    #reviewStage {
+      will-change: transform;
+    }
+    #reviewStage.spring-back {
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #reviewStage {
       flex: 1;
@@ -2448,6 +2457,83 @@
     }
 
     function setupGlobalShortcuts() {
+      // Native iOS UIScrollView Rubber-Band Elasticity for One-Screen Review Stage
+      (function setupReviewRubberBand() {
+        const viewEl = document.getElementById('view-review');
+        const stageEl = document.getElementById('reviewStage');
+        if (!viewEl || !stageEl) return;
+
+        let startX = 0;
+        let startY = 0;
+        let pulling = false;
+        let tracking = false;
+        let innerScroller = null;
+        let startScrollTop = 0;
+
+        function appleRubberBand(distance, maxDim) {
+          const c = 0.52;
+          const absD = Math.abs(distance);
+          const damped = (1.0 - (1.0 / ((absD * c / maxDim) + 1.0))) * maxDim;
+          return distance < 0 ? -damped : damped;
+        }
+
+        viewEl.addEventListener('touchstart', (e) => {
+          if (currentTab !== 'review' || e.touches.length !== 1) return;
+          if (e.target && e.target.closest('.pill-scroll')) return;
+          const t = e.touches[0];
+          startX = t.clientX;
+          startY = t.clientY;
+          tracking = true;
+          pulling = false;
+          innerScroller = e.target ? e.target.closest('.back-body-scroll') : null;
+          startScrollTop = innerScroller ? innerScroller.scrollTop : 0;
+          stageEl.classList.remove('spring-back');
+        }, { passive: true });
+
+        viewEl.addEventListener('touchmove', (e) => {
+          if (!tracking || currentTab !== 'review' || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          const dx = t.clientX - startX;
+          const dy = t.clientY - startY;
+
+          if (!pulling) {
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) {
+              tracking = false;
+              return;
+            }
+            if (Math.abs(dy) < 7) return;
+          }
+
+          // If finger is inside .back-body-scroll and .back-body-scroll actually has room to scroll in this direction, let inner scroll work first!
+          if (innerScroller && innerScroller.scrollHeight > innerScroller.clientHeight + 2) {
+            const atTop = innerScroller.scrollTop <= 0;
+            const atBottom = innerScroller.scrollTop + innerScroller.clientHeight >= innerScroller.scrollHeight - 1;
+            if ((dy > 0 && !atTop) || (dy < 0 && !atBottom)) {
+              startY = t.clientY;
+              return;
+            }
+          }
+
+          if (e.cancelable) e.preventDefault();
+          pulling = true;
+          const offset = appleRubberBand(dy, 135);
+          stageEl.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+        }, { passive: false });
+
+        function releaseSpring() {
+          if (!tracking && !pulling) return;
+          tracking = false;
+          if (pulling) {
+            pulling = false;
+            stageEl.classList.add('spring-back');
+            stageEl.style.transform = 'translate3d(0, 0px, 0)';
+          }
+        }
+
+        viewEl.addEventListener('touchend', releaseSpring, { passive: true });
+        viewEl.addEventListener('touchcancel', releaseSpring, { passive: true });
+      })();
+
       window.addEventListener('paste', async (e) => {
         const items = e.clipboardData && e.clipboardData.items;
         if (!items) return;
