@@ -431,45 +431,104 @@
     html[data-theme="dark"] .rate-good  { color: #93c5fd; }
     html[data-theme="dark"] .rate-easy  { color: #6ee7b7; }
 
+    /* iOS 26 Liquid Glass Capsule Tab Bar (Dramov Style) */
     #bottomNav {
+      --active-idx: 0;
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
-      bottom: max(6px, calc(env(safe-area-inset-bottom, 6px) - 8px));
+      bottom: max(8px, calc(env(safe-area-inset-bottom, 10px) - 4px));
       z-index: 45;
-      background: var(--nav-bg);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid var(--border-strong);
-      border-radius: 26px;
-      padding: 6px 7px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.26);
-      width: min(calc(100vw - 16px), 480px);
+      width: min(calc(100vw - 36px), 428px);
+      height: 64px;
+      padding: 4px;
+      border-radius: 999px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: stretch;
+      background: rgba(250, 252, 255, 0.72);
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -0.5px 0 rgba(15, 23, 42, 0.06),
+        0 12px 34px rgba(15, 23, 42, 0.13);
     }
+
+    html[data-theme="dark"] #bottomNav {
+      background: rgba(34, 39, 50, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.24),
+        inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.06),
+        0 14px 38px rgba(0, 0, 0, 0.48);
+    }
+
+    .nav-glass-pill {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 4);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.075);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.80),
+        0 2px 8px rgba(15, 23, 42, 0.06);
+      transform: translateX(calc(var(--active-idx) * 100%));
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    html[data-theme="dark"] .nav-glass-pill {
+      background: rgba(255, 255, 255, 0.135);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.22),
+        0 2px 10px rgba(0, 0, 0, 0.24);
+    }
+
     .nav-tab {
-      flex: 1;
-      min-height: 48px;
+      position: relative;
+      z-index: 1;
       border: none;
       background: transparent;
-      color: var(--text-muted);
-      padding: 11px 8px;
-      border-radius: 20px;
-      font-size: 14px;
-      font-weight: 700;
+      color: rgba(51, 65, 85, 0.72);
+      padding: 6px 4px 5px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
       cursor: pointer;
       display: flex;
-      flex-direction: row;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 3px;
       white-space: nowrap;
+      transition: color 0.18s ease, transform 0.12s ease;
     }
+    .nav-tab:active {
+      transform: scale(0.95);
+    }
+    html[data-theme="dark"] .nav-tab {
+      color: rgba(241, 245, 249, 0.78);
+    }
+
     .nav-tab.active {
-      background: var(--accent);
-      color: #ffffff;
+      background: transparent;
+      color: #007aff;
+    }
+    html[data-theme="dark"] .nav-tab.active {
+      color: #2ea0ff;
+    }
+
+    .nav-tab svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      flex-shrink: 0;
     }
 
     #appToast {
@@ -612,7 +671,7 @@
       top: calc(48px + env(safe-area-inset-top, 0px));
       left: 0;
       right: 0;
-      bottom: calc(66px + max(6px, calc(env(safe-area-inset-bottom, 6px) - 8px)));
+      bottom: calc(72px + max(8px, calc(env(safe-area-inset-bottom, 10px) - 4px)));
       max-width: 880px;
       margin: 0 auto;
       padding: 8px 12px 2px;
@@ -971,21 +1030,37 @@
   </main>
 
   <nav id="bottomNav" aria-label="主导航">
+    <div class="nav-glass-pill" aria-hidden="true"></div>
     <button class="nav-tab active" data-nav="review" onclick="switchTab('review')">
-      <span style="font-size:16px;">🎯</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="6" width="13" height="14" rx="3" fill="currentColor" fill-opacity="0.18"/>
+        <path d="M8 6V5a2.5 2.5 0 0 1 2.5-2.5h7A2.5 2.5 0 0 1 20 5v10.5A2.5 2.5 0 0 1 17.5 18H17"/>
+        <path d="M8 12.8l2.1 2.1 4.1-4.3"/>
+      </svg>
       <span>复习</span>
     </button>
     <button class="nav-tab" data-nav="add" onclick="switchTab('add')">
-      <span style="font-size:16px;">➕</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="4.5" width="17" height="15" rx="4" fill="currentColor" fill-opacity="0.16"/>
+        <path d="M12 8.8v6.4M8.8 12h6.4"/>
+      </svg>
       <span>录题</span>
     </button>
     <button class="nav-tab" data-nav="library" onclick="switchTab('library')">
-      <span style="font-size:16px;">🗂️</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="4" width="7.2" height="7.2" rx="2.2" fill="currentColor" fill-opacity="0.16"/>
+        <rect x="13.3" y="4" width="7.2" height="7.2" rx="2.2"/>
+        <rect x="3.5" y="13.2" width="7.2" height="7.2" rx="2.2"/>
+        <rect x="13.3" y="13.2" width="7.2" height="7.2" rx="2.2" fill="currentColor" fill-opacity="0.16"/>
+      </svg>
       <span>题库</span>
     </button>
     <button class="nav-tab" data-nav="sync" onclick="switchTab('sync')">
-      <span style="font-size:16px;">🔄</span>
-      <span id="quickSyncLabel">同步</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6.5 18.5h10.8a4.2 4.2 0 0 0 .6-8.35A5.8 5.8 0 0 0 6.6 8.6 4.6 4.6 0 0 0 6.5 18.5Z" fill="currentColor" fill-opacity="0.15"/>
+        <path d="M12 11v5m0-5-2 2m2-2 2 2"/>
+      </svg>
+      <span>同步</span>
     </button>
   </nav>
 
@@ -2048,6 +2123,10 @@
       document.querySelectorAll('.view-section').forEach((s) => s.classList.remove('active'));
       const target = document.getElementById('view-' + tab);
       if (target) target.classList.add('active');
+      const tabOrder = ['review', 'add', 'library', 'sync'];
+      const activeIdx = Math.max(0, tabOrder.indexOf(tab));
+      const navEl = document.getElementById('bottomNav');
+      if (navEl) navEl.style.setProperty('--active-idx', String(activeIdx));
       document.querySelectorAll('#bottomNav .nav-tab').forEach((btn) => {
         btn.classList.toggle('active', btn.getAttribute('data-nav') === tab);
       });
