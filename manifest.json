@@ -1,7 +1,7 @@
 {
   "name": "公考Anki",
   "short_name": "公考Anki",
-  "description": "支持原题图片上传、破题思路与分步解析、FSRS间隔记忆及 Mac/iPad/iPhone 跨端同步的个人错题闪卡软件",
+  "description": "支持原题材料传图、ABCD选项作答、破题思路与分步解析、FSRS间隔记忆及 Mac/iPad/iPhone 跨端同步的错题闪卡软件",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -10,19 +10,19 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "./icon-192.png?v=2",
+      "src": "./icon-192.png?v=3",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png?v=2",
+      "src": "./icon-512.png?v=3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-maskable-512.png?v=2",
+      "src": "./icon-maskable-512.png?v=3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

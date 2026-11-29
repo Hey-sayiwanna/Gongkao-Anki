@@ -1,11 +1,11 @@
-const CACHE_NAME = 'gongkao-anki-cache-v2';
+const CACHE_NAME = 'gongkao-anki-cache-v3';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './apple-touch-icon.png?v=2',
-  './icon-192.png?v=2',
-  './icon-512.png?v=2',
+  './apple-touch-icon.png?v=3',
+  './icon-192.png?v=3',
+  './icon-512.png?v=3',
   './seed-images/seed-data.js'
 ];
 

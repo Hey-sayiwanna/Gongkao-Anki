@@ -10,8 +10,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" id="themeColorMeta" content="#eef2f9" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3" />
   <script>
     (function () {
       try {
@@ -30,7 +30,7 @@
   <style>
     :root, html[data-theme="light"] {
       --bg-page: #eef2f9;
-      --bg-card: rgba(255, 255, 255, 0.85);
+      --bg-card: rgba(255, 255, 255, 0.86);
       --bg-card-solid: #ffffff;
       --bg-subtle: #f1f5f9;
       --bg-input: #ffffff;
@@ -42,6 +42,9 @@
       --accent: #2563eb;
       --accent-soft: rgba(37, 99, 235, 0.11);
       --accent-text: #1d4ed8;
+      --ans-bg: #ecfdf5;
+      --ans-border: #6ee7b7;
+      --ans-text: #065f46;
       --idea-bg: #eff6ff;
       --idea-border: #bfdbfe;
       --idea-text: #1e3a8a;
@@ -66,6 +69,9 @@
       --accent: #3b82f6;
       --accent-soft: rgba(59, 130, 246, 0.18);
       --accent-text: #93c5fd;
+      --ans-bg: rgba(6, 78, 59, 0.38);
+      --ans-border: rgba(52, 211, 153, 0.38);
+      --ans-text: #a7f3d0;
       --idea-bg: rgba(30, 58, 138, 0.32);
       --idea-border: rgba(96, 165, 250, 0.32);
       --idea-text: #dbeafe;
@@ -81,7 +87,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* iOS 26 Status-Bar Live Sync Rule: zero background transition on html, body, and fixed topbar */
     html, body, #topbar {
       background-color: var(--bg-page) !important;
       transition: none !important;
@@ -140,21 +145,18 @@
       box-shadow: var(--shadow-card);
     }
 
-    /* Locked non-inverted Hero Card */
     #heroCard {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 58%, #1d3557 100%) !important;
+      background: linear-gradient(135deg, #1e293b 0%, #152238 58%, #2d5c88 100%) !important;
       color: #f8fafc !important;
       border: 1px solid rgba(148, 163, 184, 0.24) !important;
       border-radius: 22px;
       padding: 18px;
       box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.38);
     }
-    #heroCard .hero-muted {
-      color: #cbd5e1 !important;
-    }
+    #heroCard .hero-muted { color: #cbd5e1 !important; }
     #heroCard .hero-stat-box {
-      background: rgba(255, 255, 255, 0.09) !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      background: rgba(255, 255, 255, 0.10) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
       border-radius: 14px;
       padding: 10px 12px;
     }
@@ -253,17 +255,19 @@
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--border-soft);
-      background: #0f172a;
+      background: #f8fafc;
       position: relative;
       cursor: zoom-in;
+    }
+    html[data-theme="dark"] .question-img-frame {
+      background: #0f172a;
     }
     .question-img-frame img {
       display: block;
       width: 100%;
-      max-height: 460px;
+      max-height: 440px;
       object-fit: contain;
       margin: 0 auto;
-      background: #0f172a;
     }
     .zoom-hint {
       position: absolute;
@@ -275,6 +279,84 @@
       padding: 4px 9px;
       border-radius: 999px;
       pointer-events: none;
+    }
+
+    /* ABCD Option Rows (Zero spoiler before flip; clear green/red reveal after flip) */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 10px 13px;
+      font-size: 14px;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .opt-letter {
+      width: 25px;
+      height: 25px;
+      border-radius: 999px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .opt-btn.picked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .opt-btn.picked .opt-letter {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .opt-btn.reveal-correct {
+      border-color: #10b981 !important;
+      background: rgba(16, 185, 129, 0.14) !important;
+    }
+    .opt-btn.reveal-correct .opt-letter {
+      background: #10b981 !important;
+      border-color: #10b981 !important;
+      color: #ffffff !important;
+    }
+    .opt-btn.reveal-wrong {
+      border-color: #ef4444 !important;
+      background: rgba(239, 68, 68, 0.12) !important;
+    }
+    .opt-btn.reveal-wrong .opt-letter {
+      background: #ef4444 !important;
+      border-color: #ef4444 !important;
+      color: #ffffff !important;
+    }
+
+    .ans-box {
+      background: var(--ans-bg);
+      border: 1px solid var(--ans-border);
+      color: var(--ans-text);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .idea-box {
@@ -317,7 +399,6 @@
       margin-top: 1px;
     }
 
-    /* 4-button Anki / FSRS rating bar: fits 375px screen cleanly without wrapping */
     .rating-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -349,7 +430,6 @@
     html[data-theme="dark"] .rate-good  { color: #93c5fd; }
     html[data-theme="dark"] .rate-easy  { color: #6ee7b7; }
 
-    /* Floating Bottom Capsule Nav */
     #bottomNav {
       position: fixed;
       left: 50%;
@@ -389,7 +469,6 @@
       color: #ffffff;
     }
 
-    /* Locked Toast */
     #appToast {
       position: fixed;
       top: calc(68px + env(safe-area-inset-top, 0px));
@@ -416,7 +495,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Lightbox Modal */
     #lightboxModal {
       position: fixed;
       inset: 0;
@@ -429,7 +507,6 @@
     }
     #lightboxModal.open { display: flex; }
 
-    /* 1:1 Celebration Square Modal (248x248) */
     #celebrateBackdrop {
       position: fixed;
       inset: 0;
@@ -506,13 +583,12 @@
 </head>
 <body>
 
-  <!-- Fixed Topbar -->
   <header id="topbar">
     <div class="topbar-inner">
       <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-        <img src="./icon-192.png?v=2" alt="icon" style="width:28px;height:28px;border-radius:7px;flex-shrink:0;" />
+        <img src="./icon-192.png?v=3" alt="icon" style="width:28px;height:28px;border-radius:7px;flex-shrink:0;" />
         <div style="min-width:0;">
-          <div style="font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">公考Anki</div>
+          <div style="font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;">公考Anki</div>
           <div id="syncBadgeText" style="font-size:11px;color:var(--text-muted);white-space:nowrap;">本地已就绪 · 支持 Mac / iPad / iPhone 同步</div>
         </div>
       </div>
@@ -536,9 +612,9 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
           <div>
             <div style="font-size:17px;font-weight:700;">今日间隔复习</div>
-            <div class="hero-muted" style="font-size:12px;margin-top:2px;">先看原题图想切入点，再翻面核对思路与步骤</div>
+            <div class="hero-muted" style="font-size:12px;margin-top:2px;">先看材料与选项独立作答，再翻面核对答案与步骤</div>
           </div>
-          <button onclick="startCramMode()" style="background:rgba(255,255,255,0.14);color:#ffffff;border:1px solid rgba(255,255,255,0.22);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">
+          <button onclick="startCramMode()" style="background:rgba(255,255,255,0.15);color:#ffffff;border:1px solid rgba(255,255,255,0.24);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">
             全量轮刷
           </button>
         </div>
@@ -558,10 +634,7 @@
         </div>
       </div>
 
-      <!-- Module Filter Pills -->
       <div id="reviewCategoryBar" class="pill-scroll" style="margin-bottom:12px;"></div>
-
-      <!-- Active Flashcard Container -->
       <div id="reviewStage"></div>
     </section>
 
@@ -578,44 +651,60 @@
 
         <input type="hidden" id="editCardId" value="" />
 
-        <!-- Module Selector -->
         <div style="margin-bottom:12px;">
           <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">1. 所属模块</label>
           <div id="editorModulePills" class="pill-scroll"></div>
         </div>
 
-        <!-- Front Image Upload -->
         <div style="margin-bottom:14px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <label style="font-size:13px;font-weight:600;">2. 上传原题图片（正面展示，可传多张）</label>
+            <label style="font-size:13px;font-weight:600;">2. 上传材料图 / 题目图（正面展示，请勿截入答案）</label>
             <span style="font-size:11px;color:var(--text-muted);">拍歪可点 ↺/↻ 旋转90°</span>
           </div>
           <div id="frontDropzone" class="upload-dropzone" onclick="document.getElementById('frontFileInput').click()">
             <div style="font-size:22px;margin-bottom:4px;">📷</div>
-            <div style="font-size:14px;font-weight:600;">点击拍照 / 选图，或直接按 ⌘V 粘贴题目截图</div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">自动高清压缩，支持错题截图与材料图表同传</div>
+            <div style="font-size:14px;font-weight:600;">点击拍照 / 选图，或直接按 ⌘V 粘贴截图</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">自动高清压缩，支持多张图表或材料同传</div>
           </div>
           <input id="frontFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleImageFiles(this.files, 'front'); this.value='';" />
           <div id="frontThumbGrid" class="thumb-grid"></div>
         </div>
 
-        <!-- Question Summary / Title -->
         <div style="margin-bottom:13px;">
-          <label for="cardTitleInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">3. 题目一句话定位 / 错因备注</label>
-          <input id="cardTitleInput" class="field-input" type="text" placeholder="例：2018~2022马铃薯单产增长年份 · 漏算2019同负" />
+          <label for="cardTitleInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">3. 题干内容（正面展示，不写答案剧透）</label>
+          <textarea id="cardTitleInput" class="field-input" rows="2" placeholder="例：2018~2022年，我国马铃薯单位面积产量同比增长的年份有几个？"></textarea>
         </div>
 
-        <!-- Core Thinking / Approach -->
         <div style="margin-bottom:13px;">
-          <label for="cardIdeaInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">4. 底下写核心破题思路（第一步看什么、用什么模型）</label>
-          <textarea id="cardIdeaInput" class="field-input" rows="3" placeholder="例：单产 = 产量÷面积（两数之比），看分子增速 a 与分母增速 b 谁大。2019年两者同负且基期差近4倍，必须除基期或对齐倍数比相对跌幅。"></textarea>
-        </div>
-
-        <!-- Step-by-step Solution -->
-        <div style="margin-bottom:13px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
-            <label for="cardStepsInput" style="font-size:13px;font-weight:600;">5. 分步解题步骤（每行自动生成一步）</label>
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">4. 选项 A / B / C / D（选填，若图片已含选项可留空）</label>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+            <input id="optAInput" class="field-input" type="text" placeholder="A 选项内容" style="font-size:14px;padding:8px 11px;" />
+            <input id="optBInput" class="field-input" type="text" placeholder="B 选项内容" style="font-size:14px;padding:8px 11px;" />
+            <input id="optCInput" class="field-input" type="text" placeholder="C 选项内容" style="font-size:14px;padding:8px 11px;" />
+            <input id="optDInput" class="field-input" type="text" placeholder="D 选项内容" style="font-size:14px;padding:8px 11px;" />
           </div>
+        </div>
+
+        <div style="margin-bottom:13px;">
+          <label for="cardAnswerInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">5. 正确答案（仅翻开背面后揭晓）</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div id="answerQuickBtns" style="display:flex;gap:6px;">
+              <button type="button" class="sym-chip" onclick="setQuickAnswer('A')">A</button>
+              <button type="button" class="sym-chip" onclick="setQuickAnswer('B')">B</button>
+              <button type="button" class="sym-chip" onclick="setQuickAnswer('C')">C</button>
+              <button type="button" class="sym-chip" onclick="setQuickAnswer('D')">D</button>
+            </div>
+            <input id="cardAnswerInput" class="field-input" type="text" placeholder="如：D" style="flex:1;padding:8px 11px;font-size:14px;" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:13px;">
+          <label for="cardIdeaInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">6. 底下写核心破题思路（第一步看什么、用什么模型）</label>
+          <textarea id="cardIdeaInput" class="field-input" rows="3" placeholder="例：单产 = 产量÷面积（两数之比），看分子增速 a 与分母增速 b 谁大..."></textarea>
+        </div>
+
+        <div style="margin-bottom:13px;">
+          <label for="cardStepsInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">7. 分步解题步骤（每行自动生成一步）</label>
           <div class="pill-scroll" style="margin-bottom:7px;">
             <button type="button" class="sym-chip" onclick="insertSymbol('÷')">÷</button>
             <button type="button" class="sym-chip" onclick="insertSymbol('×')">×</button>
@@ -625,34 +714,31 @@
             <button type="button" class="sym-chip" onclick="insertSymbol('a > b')">a &gt; b</button>
             <button type="button" class="sym-chip" onclick="insertSymbol('A/B × (a-b)/(1+a)')">两期比重公式</button>
           </div>
-          <textarea id="cardStepsInput" class="field-input" rows="5" placeholder="第一行写第一步&#10;第二行写第二步&#10;第三行写口算秒杀结论"></textarea>
+          <textarea id="cardStepsInput" class="field-input" rows="5" placeholder="第一行写第一步&#10;第二行写第二步&#10;第三行写结论"></textarea>
         </div>
 
-        <!-- Pitfall / Trap Warning -->
         <div style="margin-bottom:13px;">
-          <label for="cardTrapInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">6. 避坑红线提醒（选填：单位坑、概念偷换等）</label>
+          <label for="cardTrapInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">8. 避坑红线提醒（选填：单位坑、概念偷换等）</label>
           <input id="cardTrapInput" class="field-input" type="text" placeholder="例：警惕亿与万换算、机动车(1688)与汽车(1175)偷换" />
         </div>
 
-        <!-- Back Reference / Handwritten Note Image -->
         <div style="margin-bottom:14px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <label style="font-size:13px;font-weight:600;">7. 背面补充附图（选填：手写笔记图 / 答案解析截图）</label>
+            <label style="font-size:13px;font-weight:600;">9. 背面补充附图（选填：手写笔记图 / 答案解析截图）</label>
             <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="document.getElementById('backFileInput').click()">+ 添加解析/笔记图</button>
           </div>
           <input id="backFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleImageFiles(this.files, 'back'); this.value='';" />
           <div id="backThumbGrid" class="thumb-grid"></div>
         </div>
 
-        <!-- Tags -->
         <div style="margin-bottom:16px;">
-          <label for="cardTagsInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">8. 细分考点标签（选填，空格或逗号分隔）</label>
+          <label for="cardTagsInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">10. 细分考点标签（选填，空格或逗号分隔）</label>
           <input id="cardTagsInput" class="field-input" type="text" placeholder="例：两数之比 平均数升降 同负陷阱" />
         </div>
 
         <div style="display:flex;gap:10px;">
           <button type="button" class="btn-primary" style="flex:1;" onclick="saveCardFromEditor()">
-            <span id="saveCardBtnText">保存进错题闪卡库</span>
+            <span id="saveCardBtnText">保存进公考Anki题库</span>
           </button>
         </div>
       </div>
@@ -662,7 +748,7 @@
     <section id="view-library" class="view-section">
       <div class="glass-card" style="padding:14px;margin-bottom:12px;">
         <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <input id="libSearchInput" class="field-input" type="search" placeholder="搜索题目、破题思路、步骤或考点标签..." oninput="renderLibraryView()" />
+          <input id="libSearchInput" class="field-input" type="search" placeholder="搜索题干、破题思路、步骤或考点标签..." oninput="renderLibraryView()" />
         </div>
         <div id="libCategoryBar" class="pill-scroll"></div>
       </div>
@@ -671,11 +757,10 @@
 
     <!-- ================= TAB 4: 同步 (SYNC & SETTINGS) ================= -->
     <section id="view-sync" class="view-section">
-      <!-- Cloud Sync via Secret GitHub Gist -->
       <div class="glass-card" style="padding:16px;margin-bottom:13px;">
         <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Mac · iPad · iPhone 跨端云同步</div>
         <div style="font-size:12px;color:var(--text-muted);line-height:1.55;margin-bottom:12px;">
-          基于私密 GitHub Gist（独立文件 <code style="font-size:11px;">gongkao-anki-sync-v1.json</code> + 自动图片分片），把<strong>原题图片、手写笔记图、解题步骤和复习进度</strong>按修改时间智能双向合并，多台设备共用同一个 <code style="font-size:11px;">ghp_</code> Token 互不干扰。
+          基于私密 GitHub Gist（独立文件 <code style="font-size:11px;">gongkao-anki-sync-v1.json</code> + 自动图片分片），将<strong>材料图、ABCD选项、答案解析与复习进度</strong>按修改时间双向合并，多设备共用同一个 <code style="font-size:11px;">ghp_</code> Token 互不干扰。
         </div>
 
         <div style="margin-bottom:10px;">
@@ -700,11 +785,10 @@
         <div id="lastSyncInfo" style="font-size:11px;color:var(--text-muted);margin-top:9px;">尚未执行云同步</div>
       </div>
 
-      <!-- Offline Backup / AirDrop -->
       <div class="glass-card" style="padding:16px;margin-bottom:13px;">
         <div style="font-size:16px;font-weight:700;margin-bottom:4px;">本地题库备份 / AirDrop 隔空互传</div>
         <div style="font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:12px;">
-          导出单个 <code style="font-size:11px;">.json</code> 文件（内含全部高清题图与复习排期），可直接通过 AirDrop 在 Mac 和 iPad 之间免网合并，也可导出标准 Anki 制表符文件。
+          导出单个 <code style="font-size:11px;">.json</code> 文件（含全部高清题图与复习进度），可通过 AirDrop 在 Mac 和 iPad 之间直接互传合并。
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button type="button" class="btn-secondary" onclick="exportFullJson()">导出全量备份 (.json)</button>
@@ -714,7 +798,6 @@
         </div>
       </div>
 
-      <!-- App Preferences & Device Guide -->
       <div class="glass-card" style="padding:16px;">
         <div style="font-size:16px;font-weight:700;margin-bottom:10px;">使用偏好与内置题库</div>
         <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--bg-subtle);margin-bottom:10px;cursor:pointer;">
@@ -725,15 +808,14 @@
           <button type="button" class="btn-secondary" onclick="restoreSeedCards()">恢复/重置内置3道资料分析真题</button>
         </div>
         <div style="font-size:12px;color:var(--text-muted);line-height:1.6;margin-top:12px;">
-          • <strong>iPad / iPhone 安装</strong>：Safari 打开部署后的网址 → 点底部分享图标 → 选“添加到主屏幕”，即可全屏独立运行。<br/>
-          • <strong>Mac 快捷键</strong>：复习时按 <kbd>Space</kbd> 翻开思路步骤，按数字键 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> 对应“重来 / 困难 / 良好 / 简单”。
+          • <strong>iPad / iPhone 安装</strong>：Safari 打开 GitHub Pages 网址 → 点分享图标 → 选“添加到主屏幕”。<br/>
+          • <strong>Mac 快捷键</strong>：按 <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> 预选答案，按 <kbd>Space</kbd> 翻开核对，翻开后按 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 打分。
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Floating Bottom Capsule Nav -->
   <nav id="bottomNav" aria-label="主导航">
     <button class="nav-tab active" data-nav="review" onclick="switchTab('review')">
       <span style="font-size:16px;">🎯</span>
@@ -753,7 +835,6 @@
     </button>
   </nav>
 
-  <!-- Full-Screen Image Zoom & Rotate Lightbox -->
   <div id="lightboxModal" onclick="closeLightbox(event)">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;color:#f8fafc;">
       <span id="lightboxCaption" style="font-size:13px;color:#cbd5e1;">双指缩放查看图表细节</span>
@@ -767,7 +848,6 @@
     </div>
   </div>
 
-  <!-- 1:1 Square Celebration Modal (248x248) -->
   <div id="celebrateBackdrop" onclick="closeCelebrateModal()">
     <div class="celebrate-square" onclick="event.stopPropagation()">
       <div style="font-size:44px;line-height:1;margin-bottom:10px;">🎉</div>
@@ -777,24 +857,23 @@
     </div>
   </div>
 
-  <!-- Toast -->
   <div id="appToast"></div>
 
   <script>
-        const __memStore = {};
+    const __memStore = {};
     function safeLSGet(k) {
-      try { return safeLSGet(k); } catch (e) { return Object.prototype.hasOwnProperty.call(__memStore, k) ? __memStore[k] : null; }
+      try { return localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(__memStore, k) ? __memStore[k] : null; }
     }
     function safeLSSet(k, v) {
       __memStore[k] = String(v);
-      try { safeLSSet(k, v); } catch (e) {}
+      try { localStorage.setItem(k, v); } catch (e) {}
     }
     function safeSSGet(k) {
-      try { return safeSSGet(k); } catch (e) { return __memStore['ss_' + k] || null; }
+      try { return sessionStorage.getItem(k); } catch (e) { return __memStore['ss_' + k] || null; }
     }
     function safeSSSet(k, v) {
       __memStore['ss_' + k] = String(v);
-      try { safeSSSet(k, v); } catch (e) {}
+      try { sessionStorage.setItem(k, v); } catch (e) {}
     }
 
     const DB_NAME = 'GongkaoAnkiDB_v1';
@@ -806,7 +885,7 @@
 
     let dbInstance = null;
     let allCards = [];
-    let deletedTombstones = {}; // { cardId: deletedAtTimestamp }
+    let deletedTombstones = {};
     let currentTab = 'review';
     let reviewModuleFilter = '全部';
     let libModuleFilter = '全部';
@@ -816,6 +895,7 @@
 
     let reviewQueue = [];
     let currentReviewCard = null;
+    let selectedChoice = ''; // user's trial choice A/B/C/D before flipping
     let isFlipped = false;
     let isCramMode = false;
     let lightboxDeg = 0;
@@ -835,7 +915,6 @@
       window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
-    // iOS 26 Status-Bar Live Sync Theme Toggle
     function applyThemeUI(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       const color = theme === 'dark' ? '#0b1120' : '#eef2f9';
@@ -873,25 +952,32 @@
       return ref;
     }
 
-    // Built-in 3 Questions asked by the user
+    // Clean, Spoiler-Free 3 Built-in Questions with Verbatim ABCD Options & Explicit Answer on Back
     function buildDefaultSeedCards() {
       const now = Date.now();
       return [
         {
           id: 'seed-ziliao-q3-potato-yield',
           module: '资料分析',
-          title: '2018~2022年我国马铃薯单位面积产量同比增长的年份有几个？（易错选C：4个，正解D：5个）',
-          frontImages: ['seed:q1-front'],
-          backImages: ['seed:q1-back'],
-          idea: '单产 = 产量 ÷ 面积（两数之比/平均数），升降看分子增速 a 与分母增速 b 谁大，而非看单个分子的正负！2018、2020、2021、2022 四年“一正一负”可秒判；唯独 2019 年产量和面积同时下降（a、b 同负），且基期体量相差近 4 倍（1798 对比 476），必须除以各自基期或对齐倍数比相对跌幅！',
-          steps: [
-            '先秒“一正一负”年份：2018、2020、2021、2022 四年均为产量升（a 为正）、面积降（b 为负），正数必大于负数，单产必涨（先得 4 个）。',
-            '单攻 2019 年“同负”年份：产量 1778 - 1798 = -20，面积 467 - 476 = -9。两个都是负数，只看正负失效，更不能直接拿 -20 和 -9 比大小。',
-            '算相对跌幅（或 4 倍放缩口算）：产量增速 a = -20 ÷ 1798 ≈ -1.11%，面积增速 b = -9 ÷ 476 ≈ -1.89%。（考场5秒法：1798 约为 476 的不到 4 倍，把面积同步放大 4 倍相当于在 1904 里掉了 36，而产量在 1798 里才掉 20，一眼看出面积跌得更狠）。',
-            '得出结论：地少得更猛（近 -1.9%）、总产掉得更慢（约 -1.1%），在数轴上 -1.11% 高于 -1.89%（满足 a > b），2019 年单产依然同比增长，合计 5 个年份，选 D。'
+          title: '2018~2022年，我国马铃薯单位面积产量同比增长的年份有几个？',
+          options: [
+            { key: 'A', text: '2' },
+            { key: 'B', text: '3' },
+            { key: 'C', text: '4' },
+            { key: 'D', text: '5' }
           ],
-          trap: '同正或同负时绝不能只看差值正负或直接比绝对变化量，必须看相对基期的变化比例（分母体量差近 4 倍）。',
-          tags: ['两数之比', '平均数升降', '同负陷阱'],
+          answer: 'D',
+          frontImages: ['seed:q1-material'],
+          backImages: ['seed:q1-back'],
+          idea: '单产 = 产量 ÷ 面积（两数之比/平均数），升降看分子增速 a 与分母增速 b 谁大，而非看单个分子正负。2018、2020、2021、2022 四年“一正一负”可秒判；2019 年产量和面积同时下降（a、b 同负），且基期相差近 4 倍（1798 对比 476），需除以各自基期或对齐倍数比较相对跌幅。',
+          steps: [
+            '先判“一正一负”年份：2018、2020、2021、2022 四年均为产量升（a 为正）、面积降（b 为负），正数大于负数，单产必涨（共 4 个）。',
+            '再看 2019 年“同负”年份：产量 1778 - 1798 = -20，面积 467 - 476 = -9。两者同负不能只看正负，也不能直接比 -20 和 -9。',
+            '比较相对跌幅：产量增速 a = -20 ÷ 1798 ≈ -1.11%，面积增速 b = -9 ÷ 476 ≈ -1.89%。（考场口算：1798 约为 476 的不到 4 倍，把面积放大 4 倍相当于在 1904 里掉 36，比产量在 1798 里掉 20 跌得更狠）。',
+            '得出结论：面积缩水更快、总产掉得更慢，-1.11% 高于 -1.89%（满足 a > b），2019 年单产依然同比增长，合计 5 个年份，选 D。'
+          ],
+          trap: '同正或同负时不能只看差值正负或直接比绝对变化量，必须除以各自基期（或倍数对齐分母）比较相对变化幅度。',
+          tags: ['两数之比', '平均数升降'],
           stability: 0,
           difficulty: 5.5,
           reps: 0,
@@ -899,22 +985,29 @@
           dueAt: now - 3000,
           lastReviewAt: 0,
           createdAt: now - 30000,
-          updatedAt: now - 30000
+          updatedAt: now
         },
         {
           id: 'seed-ziliao-q12-non-auto-mix',
           module: '资料分析',
-          title: '2023年上半年，全国新注册登记非汽车类机动车数量比上年同期？（易错选B，正解D：减少了2%以上）',
-          frontImages: ['seed:q2-front'],
-          backImages: [],
-          idea: '识别混合增长率：全部机动车（1688万，+1.9%）= 汽车（1175万，+5.8%）+ 非汽车（513万，求 r）。千万别硬除两个四位数算基期！直接用“跷跷板模型（整体居中 + 量大量小距离成反比）”5 秒口算锁定区间。',
-          steps: [
-            '整体居中定方向：整体增速 +1.9% 必须夹在汽车（+5.8%）与非汽车（r）之间。汽车比整体高出 5.8% - 1.9% = 3.9 个百分点，故非汽车 r 必在 +1.9% 左侧。',
-            '量大量小定远近：汽车现期（1175万）是非汽车（513万）的约 2.3 倍。体量大离支点近、体量小离支点远，非汽车往左偏离的距离必然超过 3.9 个百分点（实际约偏离 3.9% × 2.3 ≈ 9 个百分点）。',
-            '5 秒跨过选项分界线：从支点 +1.9% 往左退超过 3.9 个百分点，哪怕只退 3.9 个百分点都已到 1.9% - 3.9% = -2.0%，退得更多则必然低于 -2%（精算约 -6.0%），即减少了 2% 以上，选 D。'
+          title: '2023年上半年，全国新注册登记非汽车类机动车数量比上年同期：',
+          options: [
+            { key: 'A', text: '增长了不到2%' },
+            { key: 'B', text: '增长了2%以上' },
+            { key: 'C', text: '减少了不到2%' },
+            { key: 'D', text: '减少了2%以上' }
           ],
-          trap: '看到选项分界线恰好是 2%，正是出题人按 1.9% - (5.8% - 1.9%) = -2.0% 为混合增长率量身设计的秒杀点，硬列竖式算基期极耗时。',
-          tags: ['混合增长率', '跷跷板法', '整体与部分'],
+          answer: 'D',
+          frontImages: ['seed:q23-material'],
+          backImages: [],
+          idea: '全部机动车（1688万，+1.9%）= 汽车（1175万，+5.8%）+ 非汽车（513万，求 r）。不硬算两个四位数基期，直接用“混合增长率跷跷板（整体居中 + 量大量小距离成反比）”5 秒口算锁定区间。',
+          steps: [
+            '整体居中定方向：整体增速 +1.9% 夹在汽车（+5.8%）与非汽车（r）之间。汽车比整体高出 5.8% - 1.9% = 3.9 个百分点，非汽车 r 必在 +1.9% 左侧。',
+            '量大量小定远近：汽车现期（1175万）是非汽车（513万）的约 2.3 倍。体量大离支点近、体量小离支点远，非汽车往左偏离的距离必然超过 3.9 个百分点。',
+            '跨过分界线秒选：从支点 +1.9% 往左退超过 3.9 个百分点，哪怕只退 3.9 个百分点都已到 1.9% - 3.9% = -2.0%，退得更多则必然低于 -2%（精算约 -6.0%），即减少了 2% 以上，选 D。'
+          ],
+          trap: '选项以 2% 为界正是按 1.9% - (5.8% - 1.9%) = -2.0% 设计的跷跷板秒杀点，无需硬列竖式算基期。',
+          tags: ['混合增长率', '跷跷板法'],
           stability: 0,
           difficulty: 5.2,
           reps: 0,
@@ -922,23 +1015,30 @@
           dueAt: now - 2000,
           lastReviewAt: 0,
           createdAt: now - 20000,
-          updatedAt: now - 20000
+          updatedAt: now
         },
         {
           id: 'seed-ziliao-q13-ev-share-diff',
           module: '资料分析',
-          title: '2023年6月末新能源汽车保有量占比，比上半年新注册新能源汽车占比约低多少个百分点？（易错选A：12，正解C：22）',
-          frontImages: ['seed:q3-front'],
-          backImages: ['seed:q3-note'],
-          idea: '看到“多少个百分点”先核对手写笔记红线【标志 1·同一个比重 + 2·与上年比 + 3·百分点，缺一不可】！本题前半句是“6月末保有量占比”，后半句是“上半年新注册占比”，主语不同且全是 2023 年现期，不能套两期比重公式 A/B×(a-b)/(1+a)，全文增长率全是干扰项！直接用凑整参照法 10 秒口算两个现期比重作差。',
-          steps: [
-            '断句识破防套路题型：无“比上年同期”，且对比的是“存量保有占比”与“增量新注册占比”两个独立现期比重，彻底无视 61.8%、41.6%、5.8% 等增长率。',
-            '3 秒估前半句（换算亿与万）：新能源保有量 1620 万辆 ÷ 汽车保有量 3.28 亿辆（即 32800 万辆）= 16.2 / 328。328 的 10% 是 32.8，折半（5%）恰好是 16.4，秒估为 5%。',
-            '5 秒估后半句（认准汽车1175）：新注册新能源 313 万辆 ÷ 新注册汽车 1175 万辆。把分母 1175 凑整看作 1200，313 ÷ 12 ≈ 26%，因分母略微放大了约 2%，真实比重接近 27%（26.6%）。',
-            '口算相减：27% - 5% = 22 个百分点，选 C（选项间距高达 5 个百分点，无需列长除法）。'
+          title: '2023年6月末，新能源汽车保有量占汽车保有量的比重，比当年上半年新注册登记新能源汽车数量占新注册登记汽车数量的比重约低多少个百分点？',
+          options: [
+            { key: 'A', text: '12' },
+            { key: 'B', text: '17' },
+            { key: 'C', text: '22' },
+            { key: 'D', text: '27' }
           ],
-          trap: '双重陷阱：① 保有量里一个是“1620万辆”、一个是“3.28亿辆（32800万辆）”；② 后半句分母是“新注册汽车 1175 万”，若误抓第一句“新注册机动车 1688 万”会算出 18.5% - 5% = 13.5% 掉进 A（12）的坑！',
-          tags: ['双现期比重差', '两期比重辨析', '单位坑与机动车坑'],
+          answer: 'C',
+          frontImages: ['seed:q23-material'],
+          backImages: ['seed:q3-note'],
+          idea: '核对手写笔记【标志 1·同一个比重 + 2·与上年比 + 3·百分点，缺一不可】：本题对比的是“6月末保有量占比”与“上半年新注册占比”两个不同现期指标，无“比上年同期”，不套两期比重公式，全文增长率皆为干扰项，直接估两个现期比重相减。',
+          steps: [
+            '断句辨析题型：两个时间均为 2023 年现期且主语不同，无视 61.8%、41.6%、5.8% 等增长率，直接算两个现期比重之差。',
+            '凑整估前半句（换算亿与万）：新能源保有量 1620 万辆 ÷ 汽车保有量 3.28 亿辆（32800 万辆）= 16.2 / 328。328 的 10% 为 32.8，折半（5%）为 16.4，秒估为 5%。',
+            '凑整估后半句（认准汽车1175）：新注册新能源 313 万辆 ÷ 新注册汽车 1175 万辆。把分母 1175 看作 1200，313 ÷ 12 ≈ 26%，因分母略微放大，真实值接近 27%（26.6%）。',
+            '口算作差：27% - 5% = 22 个百分点，选 C。'
+          ],
+          trap: '注意两处细节：① 保有量单位一万一亿（1620万 对比 3.28亿=32800万）；② 后半句分母是“新注册汽车 1175 万”，勿抓成第一句“新注册机动车 1688 万”。',
+          tags: ['现期比重差', '两期比重辨析'],
           stability: 0,
           difficulty: 5.8,
           reps: 0,
@@ -946,28 +1046,20 @@
           dueAt: now - 1000,
           lastReviewAt: 0,
           createdAt: now - 10000,
-          updatedAt: now - 10000
+          updatedAt: now
         }
       ];
     }
 
-    // IndexedDB Wrapper
     function openDatabase() {
-      return new Promise((resolve, reject) => {
-        if (!window.indexedDB) {
-          resolve(null);
-          return;
-        }
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
         let req;
         try { req = indexedDB.open(DB_NAME, 1); } catch (err) { resolve(null); return; }
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_CARDS)) {
-            db.createObjectStore(STORE_CARDS, { keyPath: 'id' });
-          }
-          if (!db.objectStoreNames.contains(STORE_META)) {
-            db.createObjectStore(STORE_META, { keyPath: 'key' });
-          }
+          if (!db.objectStoreNames.contains(STORE_CARDS)) db.createObjectStore(STORE_CARDS, { keyPath: 'id' });
+          if (!db.objectStoreNames.contains(STORE_META)) db.createObjectStore(STORE_META, { keyPath: 'key' });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => resolve(null);
@@ -991,7 +1083,7 @@
       if (!dbInstance) {
         const idx = allCards.findIndex((c) => c.id === card.id);
         if (idx >= 0) allCards[idx] = card; else allCards.push(card);
-        try { safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(allCards)); } catch (e) {}
+        safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(allCards));
         return;
       }
       return new Promise((resolve) => {
@@ -1005,7 +1097,7 @@
     async function dbDeleteCard(id) {
       if (!dbInstance) {
         allCards = allCards.filter((c) => c.id !== id);
-        try { safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(allCards)); } catch (e) {}
+        safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(allCards));
         return;
       }
       return new Promise((resolve) => {
@@ -1030,7 +1122,7 @@
     }
 
     async function dbSetMeta(key, value) {
-      try { safeLSSet('gongkao_meta_' + key, JSON.stringify(value)); } catch (e) {}
+      safeLSSet('gongkao_meta_' + key, JSON.stringify(value));
       if (!dbInstance) return;
       return new Promise((resolve) => {
         const tx = dbInstance.transaction(STORE_META, 'readwrite');
@@ -1040,7 +1132,6 @@
       });
     }
 
-    // FSRS-inspired Interval Calculator
     function previewIntervals(card) {
       const s = Number(card.stability || 0);
       const d = Number(card.difficulty || 5.0);
@@ -1079,9 +1170,7 @@
 
       await dbSaveCard(card);
 
-      if (todayStats.date !== getTodayKey()) {
-        todayStats = { date: getTodayKey(), count: 0 };
-      }
+      if (todayStats.date !== getTodayKey()) todayStats = { date: getTodayKey(), count: 0 };
       todayStats.count += 1;
       await dbSetMeta('todayStats', todayStats);
 
@@ -1094,6 +1183,7 @@
       }
 
       isFlipped = false;
+      selectedChoice = '';
       renderStatsAndPills();
       renderReviewStage();
 
@@ -1107,7 +1197,6 @@
           }
         }
       }
-
       triggerAutoSyncIfEnabled();
     }
 
@@ -1128,6 +1217,7 @@
       }
       isCramMode = true;
       isFlipped = false;
+      selectedChoice = '';
       reviewQueue = [...pool].sort((a, b) => (a.dueAt || 0) - (b.dueAt || 0));
       currentReviewCard = reviewQueue[0];
       switchTab('review');
@@ -1140,9 +1230,16 @@
       if (!target) return;
       isCramMode = true;
       isFlipped = false;
+      selectedChoice = '';
       reviewQueue = [target];
       currentReviewCard = target;
       switchTab('review');
+      renderReviewStage();
+    }
+
+    function pickOptionChoice(key) {
+      if (isFlipped) return;
+      selectedChoice = selectedChoice === key ? '' : key;
       renderReviewStage();
     }
 
@@ -1163,8 +1260,7 @@
       document.getElementById('statTodayDone').textContent = String(todayStats.count);
 
       const cats = ['全部', ...MODULES];
-      const revBar = document.getElementById('reviewCategoryBar');
-      revBar.innerHTML = cats.map((cat) => {
+      document.getElementById('reviewCategoryBar').innerHTML = cats.map((cat) => {
         const cnt = cat === '全部'
           ? allCards.filter((c) => (c.dueAt || 0) <= now).length
           : allCards.filter((c) => c.module === cat && (c.dueAt || 0) <= now).length;
@@ -1172,8 +1268,7 @@
         return `<button type="button" class="filter-pill ${activeCls}" onclick="setReviewFilter('${cat}')">${escapeHtml(cat)}${cnt > 0 ? ` · ${cnt}` : ''}</button>`;
       }).join('');
 
-      const libBar = document.getElementById('libCategoryBar');
-      libBar.innerHTML = cats.map((cat) => {
+      document.getElementById('libCategoryBar').innerHTML = cats.map((cat) => {
         const cnt = cat === '全部' ? allCards.length : allCards.filter((c) => c.module === cat).length;
         const activeCls = libModuleFilter === cat ? 'active' : '';
         return `<button type="button" class="filter-pill ${activeCls}" onclick="setLibFilter('${cat}')">${escapeHtml(cat)} (${cnt})</button>`;
@@ -1184,6 +1279,7 @@
       reviewModuleFilter = cat;
       isCramMode = false;
       isFlipped = false;
+      selectedChoice = '';
       rebuildDueQueue();
       renderStatsAndPills();
       renderReviewStage();
@@ -1197,12 +1293,8 @@
 
     function renderReviewStage() {
       const stage = document.getElementById('reviewStage');
-      if (!isCramMode) {
-        currentReviewCard = reviewQueue[0] || null;
-      } else {
-        currentReviewCard = reviewQueue[0] || null;
-        if (!currentReviewCard) isCramMode = false;
-      }
+      currentReviewCard = reviewQueue[0] || null;
+      if (isCramMode && !currentReviewCard) isCramMode = false;
 
       if (!currentReviewCard) {
         stage.innerHTML = `
@@ -1210,7 +1302,7 @@
             <div style="font-size:38px;margin-bottom:8px;">✨</div>
             <div style="font-size:17px;font-weight:700;margin-bottom:6px;">当前没有到期的待复习错题</div>
             <div style="font-size:13px;color:var(--text-muted);line-height:1.55;margin-bottom:18px;">
-              你可以点上方“全量轮刷”随时再过一遍错题思路，或者切到“录题”上传新的错题图片。
+              你可以点上方“全量轮刷”随时再做一遍，或者切到“录题”添加新的错题卡片。
             </div>
             <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn-primary" onclick="startCramMode()">再刷一轮全部错题</button>
@@ -1230,12 +1322,42 @@
       const frontImgsHtml = (card.frontImages || []).map((imgRef, idx) => {
         const src = resolveImageSrc(imgRef);
         return `
-          <div class="question-img-frame" style="margin-top:${idx === 0 ? '10px' : '8px'};" onclick="openLightbox('${card.id}', 'front', ${idx}, '原题图 · 点击右上角可旋转')">
-            <img src="${src}" alt="题目图片" />
+          <div class="question-img-frame" style="margin-top:${idx === 0 ? '8px' : '8px'};margin-bottom:12px;" onclick="openLightbox('${card.id}', 'front', ${idx}, '材料与图表（点右上角可旋转）')">
+            <img src="${src}" alt="题目材料图" />
             <span class="zoom-hint">🔍 点图全屏放大</span>
           </div>
         `;
       }).join('');
+
+      const cleanAnsLetter = String(card.answer || '').trim().toUpperCase();
+      const validOpts = (card.options || []).filter((o) => o && String(o.text || '').trim() !== '');
+      let matchedOptText = '';
+
+      const optionsHtml = validOpts.length > 0 ? `
+        <div class="options-list">
+          ${validOpts.map((opt) => {
+            const k = String(opt.key || '').toUpperCase();
+            if (k === cleanAnsLetter) matchedOptText = opt.text;
+            let stateCls = '';
+            if (!isFlipped) {
+              if (selectedChoice === k) stateCls = 'picked';
+            } else {
+              if (k === cleanAnsLetter) stateCls = 'reveal-correct';
+              else if (selectedChoice === k && selectedChoice !== cleanAnsLetter) stateCls = 'reveal-wrong';
+            }
+            return `
+              <button type="button" class="opt-btn ${stateCls}" onclick="pickOptionChoice('${k}')">
+                <span class="opt-letter">${escapeHtml(k)}</span>
+                <span style="flex:1;">${escapeHtml(opt.text)}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      const ansBannerText = card.answer
+        ? `正确答案：${card.answer}${matchedOptText ? `（${matchedOptText}）` : ''}`
+        : '';
 
       const stepsHtml = (card.steps || []).filter(Boolean).map((step, i) => `
         <div class="step-row">
@@ -1259,7 +1381,6 @@
 
       stage.innerHTML = `
         <div class="glass-card" style="padding:16px;">
-          <!-- Card Header -->
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span style="font-size:12px;padding:3px 10px;border-radius:999px;background:var(--accent);color:#ffffff;font-weight:600;white-space:nowrap;">${escapeHtml(card.module || '资料分析')}</span>
@@ -1269,21 +1390,28 @@
             <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="editCard('${card.id}')">编辑</button>
           </div>
 
-          <!-- Title -->
-          <div style="font-size:15px;font-weight:700;line-height:1.45;">${escapeHtml(card.title || '未命名错题')}</div>
-
-          <!-- Question Images -->
+          <!-- Clean Material Image First, Then Verbatim Question Stem & ABCD Options -->
           ${frontImgsHtml}
+
+          <div style="font-size:15px;font-weight:700;line-height:1.55;">${escapeHtml(card.title || '请看材料作答')}</div>
+
+          ${optionsHtml}
 
           ${!isFlipped ? `
             <div style="margin-top:16px;">
               <button type="button" class="btn-primary" style="width:100%;padding:14px;" onclick="flipCurrentCard()">
-                <span>👀 想好切入点了，翻开看思路与步骤</span>
+                <span>翻开看答案与解题步骤</span>
               </button>
             </div>
           ` : `
-            <!-- Answer / Idea / Steps Section Underneath -->
             <div style="margin-top:16px;padding-top:15px;border-top:1px dashed var(--border-strong);">
+              ${ansBannerText ? `
+                <div class="ans-box" style="margin-bottom:12px;">
+                  <span>✅ ${escapeHtml(ansBannerText)}</span>
+                  ${selectedChoice ? `<span style="font-size:12px;font-weight:600;opacity:0.9;">你的作答：${escapeHtml(selectedChoice)}</span>` : ''}
+                </div>
+              ` : ''}
+
               <div class="idea-box" style="margin-bottom:12px;">
                 <div style="font-size:12px;font-weight:700;margin-bottom:4px;">💡 核心破题思路</div>
                 <div style="font-size:14px;line-height:1.6;">${escapeHtml(card.idea || '暂无思路记录')}</div>
@@ -1307,9 +1435,8 @@
 
               ${backImgsHtml}
 
-              <!-- 4-grade FSRS Rating Bar -->
               <div style="margin-top:16px;">
-                <div style="font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:8px;">根据刚才想思路的熟练度选择下次复习间隔：</div>
+                <div style="font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:8px;">根据本题熟练度选择下次复习间隔：</div>
                 <div class="rating-grid">
                   <button type="button" class="rate-btn rate-again" onclick="rateCurrentCard('again')">
                     <span class="rate-title">重来</span>
@@ -1340,10 +1467,8 @@
       renderReviewStage();
     }
 
-    // Editor Logic & Image Compression / Rotation
     function renderEditorModulePills() {
-      const box = document.getElementById('editorModulePills');
-      box.innerHTML = MODULES.map((m) => {
+      document.getElementById('editorModulePills').innerHTML = MODULES.map((m) => {
         const cls = editorSelectedModule === m ? 'active' : '';
         return `<button type="button" class="filter-pill ${cls}" onclick="selectEditorModule('${m}')">${escapeHtml(m)}</button>`;
       }).join('');
@@ -1352,6 +1477,10 @@
     function selectEditorModule(m) {
       editorSelectedModule = m;
       renderEditorModulePills();
+    }
+
+    function setQuickAnswer(letter) {
+      document.getElementById('cardAnswerInput').value = letter;
     }
 
     function compressImageElement(img, rotateDeg = 0) {
@@ -1430,10 +1559,7 @@
     function renderEditorThumbs() {
       const renderSide = (arr, side, containerId) => {
         const el = document.getElementById(containerId);
-        if (!arr.length) {
-          el.innerHTML = '';
-          return;
-        }
+        if (!arr.length) { el.innerHTML = ''; return; }
         el.innerHTML = arr.map((ref, idx) => `
           <div class="thumb-item">
             <img src="${resolveImageSrc(ref)}" alt="预览" />
@@ -1462,9 +1588,14 @@
     function resetEditor() {
       document.getElementById('editCardId').value = '';
       document.getElementById('editorHeading').textContent = '录入新错题卡片';
-      document.getElementById('saveCardBtnText').textContent = '保存进错题闪卡库';
+      document.getElementById('saveCardBtnText').textContent = '保存进公考Anki题库';
       document.getElementById('cancelEditBtn').style.display = 'none';
       document.getElementById('cardTitleInput').value = '';
+      document.getElementById('optAInput').value = '';
+      document.getElementById('optBInput').value = '';
+      document.getElementById('optCInput').value = '';
+      document.getElementById('optDInput').value = '';
+      document.getElementById('cardAnswerInput').value = '';
       document.getElementById('cardIdeaInput').value = '';
       document.getElementById('cardStepsInput').value = '';
       document.getElementById('cardTrapInput').value = '';
@@ -1487,6 +1618,13 @@
       editorFrontImages = [...(card.frontImages || [])];
       editorBackImages = [...(card.backImages || [])];
       document.getElementById('cardTitleInput').value = card.title || '';
+      const optMap = {};
+      (card.options || []).forEach((o) => { if (o && o.key) optMap[o.key.toUpperCase()] = o.text || ''; });
+      document.getElementById('optAInput').value = optMap.A || '';
+      document.getElementById('optBInput').value = optMap.B || '';
+      document.getElementById('optCInput').value = optMap.C || '';
+      document.getElementById('optDInput').value = optMap.D || '';
+      document.getElementById('cardAnswerInput').value = card.answer || '';
       document.getElementById('cardIdeaInput').value = card.idea || '';
       document.getElementById('cardStepsInput').value = (card.steps || []).join('\n');
       document.getElementById('cardTrapInput').value = card.trap || '';
@@ -1499,19 +1637,30 @@
     async function saveCardFromEditor() {
       const editId = document.getElementById('editCardId').value.trim();
       const titleRaw = document.getElementById('cardTitleInput').value.trim();
+      const optA = document.getElementById('optAInput').value.trim();
+      const optB = document.getElementById('optBInput').value.trim();
+      const optC = document.getElementById('optCInput').value.trim();
+      const optD = document.getElementById('optDInput').value.trim();
+      const answer = document.getElementById('cardAnswerInput').value.trim();
       const idea = document.getElementById('cardIdeaInput').value.trim();
       const stepsRaw = document.getElementById('cardStepsInput').value.trim();
       const trap = document.getElementById('cardTrapInput').value.trim();
       const tagsRaw = document.getElementById('cardTagsInput').value.trim();
 
       if (editorFrontImages.length === 0 && !titleRaw) {
-        showToast('请至少上传一张原题图片或填写题目摘要');
+        showToast('请至少上传一张材料/原题图片或填写题干');
         return;
       }
-      if (!idea && !stepsRaw) {
-        showToast('请在底下填写破题思路或解题步骤');
+      if (!answer && !idea && !stepsRaw) {
+        showToast('请填写答案、破题思路或解题步骤');
         return;
       }
+
+      const options = [];
+      if (optA) options.push({ key: 'A', text: optA.replace(/^[Aa][\.\、\s]+/, '') });
+      if (optB) options.push({ key: 'B', text: optB.replace(/^[Bb][\.\、\s]+/, '') });
+      if (optC) options.push({ key: 'C', text: optC.replace(/^[Cc][\.\、\s]+/, '') });
+      if (optD) options.push({ key: 'D', text: optD.replace(/^[Dd][\.\、\s]+/, '') });
 
       const steps = stepsRaw
         ? stepsRaw.split(/\r?\n/).map((s) => s.replace(/^\s*\d+[\.\、\)\s]+/, '').trim()).filter(Boolean)
@@ -1529,6 +1678,8 @@
           id: editId,
           module: editorSelectedModule,
           title: titleRaw || fallbackTitle,
+          options,
+          answer,
           frontImages: [...editorFrontImages],
           backImages: [...editorBackImages],
           idea,
@@ -1544,6 +1695,8 @@
           id: 'card-' + now + '-' + Math.random().toString(36).slice(2, 7),
           module: editorSelectedModule,
           title: titleRaw || fallbackTitle,
+          options,
+          answer,
           frontImages: [...editorFrontImages],
           backImages: [...editorBackImages],
           idea,
@@ -1611,17 +1764,14 @@
         .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="glass-card" style="padding:24px;text-align:center;color:var(--text-muted);font-size:14px;">
-            没有找到匹配的错题卡片
-          </div>
-        `;
+        listEl.innerHTML = `<div class="glass-card" style="padding:24px;text-align:center;color:var(--text-muted);font-size:14px;">没有找到匹配的错题卡片</div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map((c) => {
         const thumbSrc = c.frontImages && c.frontImages[0] ? resolveImageSrc(c.frontImages[0]) : '';
         const isDue = (c.dueAt || 0) <= Date.now();
+        const optsLine = (c.options || []).map((o) => `${o.key}. ${o.text}`).join('   ');
         return `
           <div class="glass-card" style="padding:13px;">
             <div style="display:flex;gap:12px;align-items:flex-start;">
@@ -1633,10 +1783,8 @@
                   <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);">${escapeHtml(c.module)}</span>
                   <span style="font-size:11px;color:${isDue ? '#dc2626' : 'var(--text-muted)'};font-weight:600;">${formatDueLabel(c.dueAt)} · 已刷${c.reps || 0}次</span>
                 </div>
-                <div style="font-size:14px;font-weight:700;line-height:1.4;margin-bottom:4px;">${escapeHtml(c.title)}</div>
-                <div style="font-size:12px;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45;">
-                  💡 ${escapeHtml(c.idea || (c.steps && c.steps[0]) || '')}
-                </div>
+                <div style="font-size:14px;font-weight:700;line-height:1.45;margin-bottom:4px;">${escapeHtml(c.title)}</div>
+                ${optsLine ? `<div style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(optsLine)}</div>` : ''}
               </div>
             </div>
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid var(--border-soft);">
@@ -1649,15 +1797,12 @@
       }).join('');
     }
 
-    // Lightbox with live 90-degree rotation
-    let activeLightboxRef = null;
     function openLightbox(cardId, side, idx, caption) {
       const card = allCards.find((c) => c.id === cardId);
       if (!card) return;
       const arr = side === 'front' ? (card.frontImages || []) : (card.backImages || []);
       const src = resolveImageSrc(arr[idx]);
       if (!src) return;
-      activeLightboxRef = { cardId, side, idx };
       lightboxDeg = 0;
       const imgEl = document.getElementById('lightboxImg');
       imgEl.src = src;
@@ -1672,18 +1817,10 @@
       document.getElementById('lightboxImg').style.transform = `rotate(${lightboxDeg}deg)`;
     }
 
-    function closeLightbox(e) {
-      if (e.target.id === 'lightboxModal') forceCloseLightbox();
-    }
-    function forceCloseLightbox() {
-      document.getElementById('lightboxModal').classList.remove('open');
-    }
+    function closeLightbox(e) { if (e.target.id === 'lightboxModal') forceCloseLightbox(); }
+    function forceCloseLightbox() { document.getElementById('lightboxModal').classList.remove('open'); }
+    function closeCelebrateModal() { document.getElementById('celebrateBackdrop').classList.remove('open'); }
 
-    function closeCelebrateModal() {
-      document.getElementById('celebrateBackdrop').classList.remove('open');
-    }
-
-    // Tab Navigation
     function switchTab(tab) {
       currentTab = tab;
       document.querySelectorAll('.view-section').forEach((s) => s.classList.remove('active'));
@@ -1693,14 +1830,10 @@
         btn.classList.toggle('active', btn.getAttribute('data-nav') === tab);
       });
       if (tab === 'library') renderLibraryView();
-      if (tab === 'review') {
-        renderStatsAndPills();
-        renderReviewStage();
-      }
+      if (tab === 'review') { renderStatsAndPills(); renderReviewStage(); }
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    // Secret GitHub Gist Multi-File Media Sync (Mac + iPad + iPhone)
     function saveSyncSettings() {
       const token = document.getElementById('gistTokenInput').value.trim();
       const gistId = document.getElementById('gistIdInput').value.trim();
@@ -1740,32 +1873,23 @@
       const token = (safeLSGet('gongkao_gist_token') || '').trim();
       if (!token) return;
       clearTimeout(window.__autoSyncTimer);
-      window.__autoSyncTimer = setTimeout(() => {
-        syncWithGist('merge', true);
-      }, 1500);
+      window.__autoSyncTimer = setTimeout(() => { syncWithGist('merge', true); }, 1500);
     }
 
     function mergeStates(remoteData, localCards, localTombstones) {
       const mergedTombstones = Object.assign({}, remoteData.tombstones || {}, localTombstones || {});
       const map = new Map();
-
       for (const rc of (remoteData.cards || [])) {
         if (!rc || !rc.id) continue;
-        const delTs = mergedTombstones[rc.id] || 0;
-        if (delTs > (rc.updatedAt || 0)) continue;
+        if ((mergedTombstones[rc.id] || 0) > (rc.updatedAt || 0)) continue;
         map.set(rc.id, rc);
       }
-
       for (const lc of localCards) {
         if (!lc || !lc.id) continue;
-        const delTs = mergedTombstones[lc.id] || 0;
-        if (delTs > (lc.updatedAt || 0)) continue;
+        if ((mergedTombstones[lc.id] || 0) > (lc.updatedAt || 0)) continue;
         const existing = map.get(lc.id);
-        if (!existing || (lc.updatedAt || 0) >= (existing.updatedAt || 0)) {
-          map.set(lc.id, lc);
-        }
+        if (!existing || (lc.updatedAt || 0) >= (existing.updatedAt || 0)) map.set(lc.id, lc);
       }
-
       return {
         cards: Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)),
         tombstones: mergedTombstones
@@ -1774,9 +1898,7 @@
 
     async function fetchGistFileText(fileObj) {
       if (!fileObj) return null;
-      if (!fileObj.truncated && typeof fileObj.content === 'string') {
-        return fileObj.content;
-      }
+      if (!fileObj.truncated && typeof fileObj.content === 'string') return fileObj.content;
       if (fileObj.raw_url) {
         const res = await fetch(fileObj.raw_url, { cache: 'no-store' });
         return await res.text();
@@ -1787,10 +1909,7 @@
     async function syncWithGist(mode = 'merge', silent = false) {
       const token = document.getElementById('gistTokenInput').value.trim();
       let gistId = document.getElementById('gistIdInput').value.trim();
-      if (!token) {
-        if (!silent) showToast('请先填写 GitHub Token');
-        return;
-      }
+      if (!token) { if (!silent) showToast('请先填写 GitHub Token'); return; }
 
       const headers = {
         'Accept': 'application/vnd.github+json',
@@ -1828,29 +1947,23 @@
           if (indexText) {
             const indexJson = JSON.parse(indexText);
             const mediaPool = {};
-            const mediaFiles = indexJson.mediaFiles || [];
-            for (const mf of mediaFiles) {
+            for (const mf of (indexJson.mediaFiles || [])) {
               if (gistObj.files[mf]) {
                 const mText = await fetchGistFileText(gistObj.files[mf]);
                 if (mText) Object.assign(mediaPool, JSON.parse(mText));
               }
             }
-            const hydratedRemoteCards = (indexJson.cards || []).map((c) => ({
+            const hydratedRemote = (indexJson.cards || []).map((c) => ({
               ...c,
               frontImages: (c.frontImages || []).map((ref) => mediaPool[ref] || ref),
               backImages: (c.backImages || []).map((ref) => mediaPool[ref] || ref)
             }));
-            const merged = mergeStates(
-              { cards: hydratedRemoteCards, tombstones: indexJson.tombstones || {} },
-              allCards,
-              deletedTombstones
-            );
+            const merged = mergeStates({ cards: hydratedRemote, tombstones: indexJson.tombstones || {} }, allCards, deletedTombstones);
             finalCards = merged.cards;
             finalTombstones = merged.tombstones;
           }
         }
 
-        // Pack custom data:image base64 strings into chunked media files (~700KB each)
         const mediaChunks = [];
         let curChunk = {};
         let curChunkBytes = 0;
@@ -1881,7 +1994,7 @@
         const filesPayload = {};
         filesPayload[GIST_INDEX_FILENAME] = {
           content: JSON.stringify({
-            version: 1,
+            version: 3,
             updatedAt: Date.now(),
             tombstones: finalTombstones,
             mediaFiles: mediaFileNames,
@@ -1892,36 +2005,25 @@
           filesPayload[mediaFileNames[idx]] = { content: JSON.stringify(chunkObj) };
         });
 
-        // Clean up stale media chunk files if count shrank
         if (gistObj && gistObj.files) {
           Object.keys(gistObj.files).forEach((fname) => {
-            if (fname.startsWith(GIST_MEDIA_PREFIX) && !filesPayload[fname]) {
-              filesPayload[fname] = null;
-            }
+            if (fname.startsWith(GIST_MEDIA_PREFIX) && !filesPayload[fname]) filesPayload[fname] = null;
           });
         }
 
-        let writeRes;
-        if (gistId) {
-          writeRes = await fetch(`https://api.github.com/gists/${gistId}`, {
-            method: 'PATCH',
-            headers,
-            body: JSON.stringify({ description: '公考Anki跨端同步库 (Mac/iPad/iPhone)', files: filesPayload })
-          });
-        } else {
-          writeRes = await fetch('https://api.github.com/gists', {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({ description: '公考Anki跨端同步库 (Mac/iPad/iPhone)', public: false, files: filesPayload })
-          });
-        }
+        const writeRes = await fetch(gistId ? `https://api.github.com/gists/${gistId}` : 'https://api.github.com/gists', {
+          method: gistId ? 'PATCH' : 'POST',
+          headers,
+          body: JSON.stringify(gistId
+            ? { description: '公考Anki跨端同步库 (Mac/iPad/iPhone)', files: filesPayload }
+            : { description: '公考Anki跨端同步库 (Mac/iPad/iPhone)', public: false, files: filesPayload })
+        });
 
         if (!writeRes.ok) throw new Error('写入 Gist 失败，请检查 Token 的 gist 权限');
         const savedGist = await writeRes.json();
         document.getElementById('gistIdInput').value = savedGist.id;
         safeLSSet('gongkao_gist_id', savedGist.id);
 
-        // Persist merged cards locally
         allCards = finalCards;
         deletedTombstones = finalTombstones;
         await dbSetMeta('deletedTombstones', deletedTombstones);
@@ -1931,7 +2033,7 @@
           store.clear();
           for (const c of allCards) store.put(c);
         } else {
-          try { safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(allCards)); } catch (e) {}
+          safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(allCards));
         }
 
         const nowTime = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
@@ -1952,14 +2054,13 @@
       }
     }
 
-    // Export / Import JSON & Anki TSV
     function exportFullJson() {
       const hydrated = allCards.map((c) => ({
         ...c,
         frontImages: (c.frontImages || []).map(resolveImageSrc),
         backImages: (c.backImages || []).map(resolveImageSrc)
       }));
-      const blob = new Blob([JSON.stringify({ version: 1, exportedAt: Date.now(), cards: hydrated }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ version: 3, exportedAt: Date.now(), cards: hydrated }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `公考Anki备份_${getTodayKey()}.json`;
@@ -1991,16 +2092,17 @@
 
     function exportAnkiTsv() {
       const rows = allCards.map((c) => {
-        const front = `[${c.module}] ${c.title}`.replace(/\t|\n/g, ' ');
+        const optsStr = (c.options || []).map((o) => `${o.key}. ${o.text}`).join('<br>');
+        const front = `[${c.module}] ${c.title}${optsStr ? '<br>' + optsStr : ''}`.replace(/\t|\n/g, ' ');
         const stepsStr = (c.steps || []).map((s, i) => `${i + 1}. ${s}`).join('<br>');
-        const back = `<b>核心思路：</b>${c.idea || ''}<br><br><b>解题步骤：</b><br>${stepsStr}${c.trap ? `<br><br><b>避坑：</b>${c.trap}` : ''}`.replace(/\t|\n/g, ' ');
+        const back = `${c.answer ? `<b>正确答案：${c.answer}</b><br><br>` : ''}<b>核心思路：</b>${c.idea || ''}<br><br><b>解题步骤：</b><br>${stepsStr}${c.trap ? `<br><br><b>避坑：</b>${c.trap}` : ''}`.replace(/\t|\n/g, ' ');
         const tags = [c.module, ...(c.tags || [])].join(' ');
         return `${front}\t${back}\t${tags}`;
       });
       const blob = new Blob([rows.join('\n')], { type: 'text/tab-separated-values;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `Anki导入包_${getTodayKey()}.tsv`;
+      a.download = `公考Anki导入包_${getTodayKey()}.tsv`;
       a.click();
       showToast('已导出标准 Anki TSV 文件');
     }
@@ -2016,6 +2118,7 @@
       await dbSetMeta('deletedTombstones', deletedTombstones);
       isCramMode = false;
       isFlipped = false;
+      selectedChoice = '';
       rebuildDueQueue();
       renderStatsAndPills();
       renderLibraryView();
@@ -2024,7 +2127,6 @@
       showToast('已恢复内置 3 道资料分析真题');
     }
 
-    // Clipboard Paste & Drag-Drop Listeners + Keyboard Shortcuts
     function setupGlobalShortcuts() {
       window.addEventListener('paste', async (e) => {
         const items = e.clipboardData && e.clipboardData.items;
@@ -2049,9 +2151,7 @@
         dz.addEventListener('drop', async (e) => {
           e.preventDefault();
           dz.classList.remove('dragover');
-          if (e.dataTransfer && e.dataTransfer.files) {
-            await handleImageFiles(e.dataTransfer.files, 'front');
-          }
+          if (e.dataTransfer && e.dataTransfer.files) await handleImageFiles(e.dataTransfer.files, 'front');
         });
       }
 
@@ -2063,7 +2163,10 @@
           return;
         }
         if (currentTab !== 'review' || !currentReviewCard) return;
-        if (e.code === 'Space') {
+        const upper = (e.key || '').toUpperCase();
+        if (!isFlipped && ['A', 'B', 'C', 'D'].includes(upper)) {
+          pickOptionChoice(upper);
+        } else if (e.code === 'Space') {
           e.preventDefault();
           if (!isFlipped) flipCurrentCard();
         } else if (isFlipped) {
@@ -2085,16 +2188,34 @@
       dbInstance = await openDatabase();
       deletedTombstones = await dbGetMeta('deletedTombstones', {});
       todayStats = await dbGetMeta('todayStats', { date: getTodayKey(), count: 0 });
-      const seededFlag = await dbGetMeta('seeded_v1', false);
+      const cleanSeededV3 = await dbGetMeta('seeded_clean_v3', false);
       allCards = await dbGetAllCards();
 
-      if (!seededFlag && allCards.length === 0) {
+      // Upgrade built-in 3 seed cards to clean ABCD spoiler-free format automatically
+      if (!cleanSeededV3 || allCards.length === 0) {
         const seeds = buildDefaultSeedCards();
         for (const sc of seeds) {
-          allCards.push(sc);
-          await dbSaveCard(sc);
+          const idx = allCards.findIndex((c) => c.id === sc.id);
+          if (idx >= 0) {
+            // Preserve user's review schedule if already reviewed, while upgrading stem, options, answer, and clean material image
+            const old = allCards[idx];
+            const upgraded = Object.assign({}, sc, {
+              stability: old.stability || 0,
+              difficulty: old.difficulty || sc.difficulty,
+              reps: old.reps || 0,
+              lapses: old.lapses || 0,
+              dueAt: old.dueAt || sc.dueAt,
+              lastReviewAt: old.lastReviewAt || 0,
+              updatedAt: Date.now()
+            });
+            allCards[idx] = upgraded;
+            await dbSaveCard(upgraded);
+          } else if (!deletedTombstones[sc.id]) {
+            allCards.push(sc);
+            await dbSaveCard(sc);
+          }
         }
-        await dbSetMeta('seeded_v1', true);
+        await dbSetMeta('seeded_clean_v3', true);
       }
 
       rebuildDueQueue();
