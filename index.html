@@ -774,7 +774,7 @@
         </div>
 
         <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--bg-subtle);margin-bottom:12px;cursor:pointer;">
-          <span style="font-size:13px;font-weight:500;">录题与打分后自动在后台静默云同步</span>
+          <span style="font-size:13px;font-weight:500;">自动云同步（打开软件拉取 + 录题/打分0.8秒后上传 + 断网重连补传）</span>
           <input id="autoSyncToggle" type="checkbox" style="width:18px;height:18px;" onchange="saveSyncSettings()" />
         </label>
 
@@ -799,14 +799,11 @@
       </div>
 
       <div class="glass-card" style="padding:16px;">
-        <div style="font-size:16px;font-weight:700;margin-bottom:10px;">使用偏好与内置题库</div>
-        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--bg-subtle);margin-bottom:10px;cursor:pointer;">
+        <div style="font-size:16px;font-weight:700;margin-bottom:10px;">使用偏好与操作说明</div>
+        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--bg-subtle);margin-bottom:4px;cursor:pointer;">
           <span style="font-size:13px;font-weight:500;">完成今日全部待复习时弹出庆祝卡片</span>
           <input id="celebrateToggle" type="checkbox" style="width:18px;height:18px;" onchange="saveSyncSettings()" checked />
         </label>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn-secondary" onclick="restoreSeedCards()">恢复/重置内置3道资料分析真题</button>
-        </div>
         <div style="font-size:12px;color:var(--text-muted);line-height:1.6;margin-top:12px;">
           • <strong>iPad / iPhone 安装</strong>：Safari 打开 GitHub Pages 网址 → 点分享图标 → 选“添加到主屏幕”。<br/>
           • <strong>Mac 快捷键</strong>：按 <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> 预选答案，按 <kbd>Space</kbd> 翻开核对，翻开后按 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 打分。
@@ -953,8 +950,9 @@
     }
 
     // Clean, Spoiler-Free 3 Built-in Questions with Verbatim ABCD Options & Explicit Answer on Back
+    const SEED_BASELINE_TS = 1700000000000;
     function buildDefaultSeedCards() {
-      const now = Date.now();
+      const now = SEED_BASELINE_TS;
       return [
         {
           id: 'seed-ziliao-q3-potato-yield',
@@ -1868,30 +1866,54 @@
       syncWithGist('merge');
     }
 
-    function triggerAutoSyncIfEnabled() {
+    let __syncInFlight = false;
+    let __syncQueued = false;
+    let __hasUnsyncedLocal = false;
+    let __lastSyncEpoch = 0;
+
+    function markLocalDirty() {
+      __hasUnsyncedLocal = true;
+      const token = (safeLSGet('gongkao_gist_token') || '').trim();
+      if (token) {
+        document.getElementById('syncBadgeText').textContent = '🟠 有新修改待云同步';
+      }
+    }
+
+    function triggerAutoSyncIfEnabled(delayMs = 800) {
+      markLocalDirty();
       if (safeLSGet('gongkao_auto_sync') !== '1') return;
       const token = (safeLSGet('gongkao_gist_token') || '').trim();
       if (!token) return;
       clearTimeout(window.__autoSyncTimer);
-      window.__autoSyncTimer = setTimeout(() => { syncWithGist('merge', true); }, 1500);
+      window.__autoSyncTimer = setTimeout(() => { syncWithGist('merge', true); }, delayMs);
     }
 
     function mergeStates(remoteData, localCards, localTombstones) {
-      const mergedTombstones = Object.assign({}, remoteData.tombstones || {}, localTombstones || {});
+      const mergedTombstones = {};
+      const rTombs = (remoteData && remoteData.tombstones) || {};
+      const lTombs = localTombstones || {};
+      for (const k of Object.keys(rTombs)) mergedTombstones[k] = Number(rTombs[k] || 0);
+      for (const k of Object.keys(lTombs)) {
+        mergedTombstones[k] = Math.max(mergedTombstones[k] || 0, Number(lTombs[k] || 0));
+      }
+
       const map = new Map();
-      for (const rc of (remoteData.cards || [])) {
+      for (const rc of ((remoteData && remoteData.cards) || [])) {
         if (!rc || !rc.id) continue;
-        if ((mergedTombstones[rc.id] || 0) > (rc.updatedAt || 0)) continue;
+        if ((mergedTombstones[rc.id] || 0) > Number(rc.updatedAt || 0)) continue;
         map.set(rc.id, rc);
       }
-      for (const lc of localCards) {
+      for (const lc of (localCards || [])) {
         if (!lc || !lc.id) continue;
-        if ((mergedTombstones[lc.id] || 0) > (lc.updatedAt || 0)) continue;
+        if ((mergedTombstones[lc.id] || 0) > Number(lc.updatedAt || 0)) continue;
         const existing = map.get(lc.id);
-        if (!existing || (lc.updatedAt || 0) >= (existing.updatedAt || 0)) map.set(lc.id, lc);
+        // Strictly pick whichever version has the newer updatedAt millisecond timestamp
+        if (!existing || Number(lc.updatedAt || 0) >= Number(existing.updatedAt || 0)) {
+          map.set(lc.id, lc);
+        }
       }
       return {
-        cards: Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)),
+        cards: Array.from(map.values()).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0)),
         tombstones: mergedTombstones
       };
     }
@@ -1910,6 +1932,12 @@
       const token = document.getElementById('gistTokenInput').value.trim();
       let gistId = document.getElementById('gistIdInput').value.trim();
       if (!token) { if (!silent) showToast('请先填写 GitHub Token'); return; }
+      if (__syncInFlight) {
+        __syncQueued = true;
+        return;
+      }
+      __syncInFlight = true;
+      document.getElementById('syncBadgeText').textContent = '⏳ 正在云同步...';
 
       const headers = {
         'Accept': 'application/vnd.github+json',
@@ -2036,8 +2064,10 @@
           safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(allCards));
         }
 
+        __hasUnsyncedLocal = false;
+        __lastSyncEpoch = Date.now();
         const nowTime = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-        const statusStr = `已云端同步 ${allCards.length} 题 (${nowTime})`;
+        const statusStr = `🟢 已云同步 ${allCards.length} 题 (${nowTime})`;
         safeLSSet('gongkao_last_sync_text', statusStr);
         document.getElementById('lastSyncInfo').textContent = statusStr;
         document.getElementById('syncBadgeText').textContent = statusStr;
@@ -2050,7 +2080,14 @@
         if (!silent) showToast(`同步成功（共 ${allCards.length} 道错题）`);
       } catch (err) {
         document.getElementById('quickSyncIcon').textContent = '⚠️';
-        if (!silent) showToast(err.message || '同步失败');
+        document.getElementById('syncBadgeText').textContent = '🔴 同步未成功 · 点右侧重试';
+        showToast('⚠️ 云同步未成功，请检查网络或点右上角同步重试');
+      } finally {
+        __syncInFlight = false;
+        if (__syncQueued) {
+          __syncQueued = false;
+          setTimeout(() => syncWithGist('merge', true), 400);
+        }
       }
     }
 
@@ -2105,26 +2142,6 @@
       a.download = `公考Anki导入包_${getTodayKey()}.tsv`;
       a.click();
       showToast('已导出标准 Anki TSV 文件');
-    }
-
-    async function restoreSeedCards() {
-      const seeds = buildDefaultSeedCards();
-      for (const sc of seeds) {
-        delete deletedTombstones[sc.id];
-        const idx = allCards.findIndex((c) => c.id === sc.id);
-        if (idx >= 0) allCards[idx] = sc; else allCards.push(sc);
-        await dbSaveCard(sc);
-      }
-      await dbSetMeta('deletedTombstones', deletedTombstones);
-      isCramMode = false;
-      isFlipped = false;
-      selectedChoice = '';
-      rebuildDueQueue();
-      renderStatsAndPills();
-      renderLibraryView();
-      renderReviewStage();
-      switchTab('review');
-      showToast('已恢复内置 3 道资料分析真题');
     }
 
     function setupGlobalShortcuts() {
@@ -2206,7 +2223,7 @@
               lapses: old.lapses || 0,
               dueAt: old.dueAt || sc.dueAt,
               lastReviewAt: old.lastReviewAt || 0,
-              updatedAt: Date.now()
+              updatedAt: (old.reps > 0 && old.updatedAt) ? old.updatedAt : (SEED_BASELINE_TS + 100)
             });
             allCards[idx] = upgraded;
             await dbSaveCard(upgraded);
@@ -2222,6 +2239,23 @@
       renderStatsAndPills();
       renderReviewStage();
       renderLibraryView();
+
+      // Auto-pull latest changes on startup, foreground resume, and network reconnect when auto-sync is enabled
+      if (safeLSGet('gongkao_auto_sync') === '1' && (safeLSGet('gongkao_gist_token') || '').trim()) {
+        syncWithGist('merge', true);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && safeLSGet('gongkao_auto_sync') === '1' && (safeLSGet('gongkao_gist_token') || '').trim()) {
+          if (Date.now() - __lastSyncEpoch > 30000 || __hasUnsyncedLocal) {
+            syncWithGist('merge', true);
+          }
+        }
+      });
+      window.addEventListener('online', () => {
+        if (__hasUnsyncedLocal && safeLSGet('gongkao_auto_sync') === '1' && (safeLSGet('gongkao_gist_token') || '').trim()) {
+          syncWithGist('merge', true);
+        }
+      });
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});

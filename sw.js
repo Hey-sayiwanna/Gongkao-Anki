@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gongkao-anki-cache-v3';
+const CACHE_NAME = 'gongkao-anki-cache-v4';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
