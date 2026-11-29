@@ -10,8 +10,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" id="themeColorMeta" content="#eef2f9" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=5" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=5" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=6" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6" />
   <script>
     (function () {
       try {
@@ -95,8 +95,8 @@
     body {
       margin: 0;
       padding: 0;
-      padding-top: calc(58px + env(safe-area-inset-top, 0px));
-      padding-bottom: calc(136px + env(safe-area-inset-bottom, 16px));
+      padding-top: calc(50px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(74px + env(safe-area-inset-bottom, 8px));
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Helvetica Neue", sans-serif;
       font-variant-numeric: tabular-nums;
@@ -122,7 +122,7 @@
     .topbar-inner {
       max-width: 880px;
       margin: 0 auto;
-      height: 56px;
+      height: 48px;
       padding: 0 16px;
       display: flex;
       align-items: center;
@@ -133,7 +133,7 @@
     .app-container {
       max-width: 880px;
       margin: 0 auto;
-      padding: 12px 14px 20px;
+      padding: 8px 12px 10px;
     }
 
     .glass-card {
@@ -434,19 +434,19 @@
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
-      bottom: calc(24px + env(safe-area-inset-bottom, 12px));
+      bottom: calc(10px + env(safe-area-inset-bottom, 6px));
       z-index: 45;
       background: var(--nav-bg);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border-strong);
       border-radius: 999px;
-      padding: 5px;
+      padding: 4px;
       display: flex;
       align-items: center;
       gap: 4px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.20);
-      width: min(92vw, 410px);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      width: min(92vw, 396px);
     }
     .nav-tab {
       flex: 1;
@@ -455,13 +455,14 @@
       color: var(--text-muted);
       padding: 8px 6px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
-      gap: 2px;
+      justify-content: center;
+      gap: 4px;
       white-space: nowrap;
     }
     .nav-tab.active {
@@ -579,6 +580,161 @@
       cursor: pointer;
       white-space: nowrap;
     }
+  
+    /* One-Screen Zero-Scroll Review Stage */
+    .compact-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .status-chip-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .mini-stat-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-soft);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .one-screen-card {
+      height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 160px);
+      min-height: 450px;
+      max-height: 740px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 13px;
+      overflow: hidden;
+    }
+    @media (min-width: 700px) {
+      .one-screen-card {
+        max-height: 780px;
+        padding: 16px 18px;
+      }
+    }
+    .front-body-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .front-img-stage {
+      flex: 1;
+      min-height: 120px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      background: #f8fafc;
+      position: relative;
+      cursor: zoom-in;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    html[data-theme="dark"] .front-img-stage {
+      background: #0f172a;
+    }
+    .front-img-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .options-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .options-grid-1col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+    .opt-btn-compact {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 11px;
+      padding: 7px 9px;
+      font-size: 13px;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .opt-btn-compact .opt-letter {
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+    }
+    .opt-btn-compact.picked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .opt-btn-compact.picked .opt-letter {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .back-body-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      scrollbar-width: thin;
+    }
+    .subtab-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .subtab-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .step-row-compact {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+    .step-row-compact .step-index {
+      width: 19px;
+      height: 19px;
+      font-size: 11px;
+      margin-top: 1px;
+    }
+
   </style>
 </head>
 <body>
@@ -586,7 +742,7 @@
   <header id="topbar">
     <div class="topbar-inner">
       <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-        <img src="./icon-192.png?v=5" alt="icon" style="width:30px;height:30px;flex-shrink:0;" />
+        <img src="./icon-192.png?v=6" alt="icon" style="width:28px;height:28px;border-radius:7px;flex-shrink:0;" />
         <div style="min-width:0;">
           <div style="font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;">公考Anki</div>
           <div id="syncBadgeText" style="font-size:11px;color:var(--text-muted);white-space:nowrap;">本地已就绪 · 支持 Mac / iPad / iPhone 同步</div>
@@ -606,35 +762,15 @@
 
   <main class="app-container">
 
-    <!-- ================= TAB 1: 复习 (REVIEW) ================= -->
+    <!-- ================= TAB 1: 复习 (ONE-SCREEN REVIEW) ================= -->
     <section id="view-review" class="view-section active">
-      <div id="heroCard" style="margin-bottom:14px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
-          <div>
-            <div style="font-size:17px;font-weight:700;">今日间隔复习</div>
-            <div class="hero-muted" style="font-size:12px;margin-top:2px;">先看材料与选项独立作答，再翻面核对答案与步骤</div>
-          </div>
-          <button onclick="startCramMode()" style="background:rgba(255,255,255,0.15);color:#ffffff;border:1px solid rgba(255,255,255,0.24);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">
-            全量轮刷
-          </button>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;">
-          <div class="hero-stat-box">
-            <div class="hero-muted" style="font-size:11px;">今日待复习</div>
-            <div id="statDueCount" style="font-size:22px;font-weight:800;margin-top:2px;">0</div>
-          </div>
-          <div class="hero-stat-box">
-            <div class="hero-muted" style="font-size:11px;">题库总数</div>
-            <div id="statTotalCount" style="font-size:22px;font-weight:800;margin-top:2px;">0</div>
-          </div>
-          <div class="hero-stat-box">
-            <div class="hero-muted" style="font-size:11px;">今日已刷</div>
-            <div id="statTodayDone" style="font-size:22px;font-weight:800;margin-top:2px;">0</div>
-          </div>
+      <div class="compact-status-bar">
+        <div id="reviewCategoryBar" class="pill-scroll" style="padding-bottom:0;flex:1;min-width:0;"></div>
+        <div class="status-chip-group">
+          <span class="mini-stat-badge">待刷 <strong id="statDueCount" style="color:var(--accent);">0</strong>/<span id="statTotalCount">0</span> · 已刷 <span id="statTodayDone">0</span></span>
+          <button type="button" class="subtab-pill" onclick="startCramMode()" title="全量轮刷">轮刷</button>
         </div>
       </div>
-
-      <div id="reviewCategoryBar" class="pill-scroll" style="margin-bottom:12px;"></div>
       <div id="reviewStage"></div>
     </section>
 
@@ -894,6 +1030,8 @@
     let currentReviewCard = null;
     let selectedChoice = ''; // user's trial choice A/B/C/D before flipping
     let isFlipped = false;
+    let backSubTab = 'steps';
+    let frontImgIdx = 0;
     let isCramMode = false;
     let lightboxDeg = 0;
     let todayStats = { date: getTodayKey(), count: 0 };
@@ -1181,6 +1319,8 @@
       }
 
       isFlipped = false;
+      backSubTab = 'steps';
+      frontImgIdx = 0;
       selectedChoice = '';
       renderStatsAndPills();
       renderReviewStage();
@@ -1215,6 +1355,8 @@
       }
       isCramMode = true;
       isFlipped = false;
+      backSubTab = 'steps';
+      frontImgIdx = 0;
       selectedChoice = '';
       reviewQueue = [...pool].sort((a, b) => (a.dueAt || 0) - (b.dueAt || 0));
       currentReviewCard = reviewQueue[0];
@@ -1228,6 +1370,8 @@
       if (!target) return;
       isCramMode = true;
       isFlipped = false;
+      backSubTab = 'steps';
+      frontImgIdx = 0;
       selectedChoice = '';
       reviewQueue = [target];
       currentReviewCard = target;
@@ -1258,12 +1402,13 @@
       document.getElementById('statTodayDone').textContent = String(todayStats.count);
 
       const cats = ['全部', ...MODULES];
+      const shortLbl = { '资料分析': '资料', '判断推理': '判断', '数量关系': '数量', '言语理解': '言语', '申论/常识': '申论' };
       document.getElementById('reviewCategoryBar').innerHTML = cats.map((cat) => {
         const cnt = cat === '全部'
           ? allCards.filter((c) => (c.dueAt || 0) <= now).length
           : allCards.filter((c) => c.module === cat && (c.dueAt || 0) <= now).length;
         const activeCls = reviewModuleFilter === cat ? 'active' : '';
-        return `<button type="button" class="filter-pill ${activeCls}" onclick="setReviewFilter('${cat}')">${escapeHtml(cat)}${cnt > 0 ? ` · ${cnt}` : ''}</button>`;
+        return `<button type="button" class="filter-pill ${activeCls}" onclick="setReviewFilter('${cat}')">${escapeHtml(shortLbl[cat] || cat)}${cnt > 0 ? `·${cnt}` : ''}</button>`;
       }).join('');
 
       document.getElementById('libCategoryBar').innerHTML = cats.map((cat) => {
@@ -1277,6 +1422,8 @@
       reviewModuleFilter = cat;
       isCramMode = false;
       isFlipped = false;
+      backSubTab = 'steps';
+      frontImgIdx = 0;
       selectedChoice = '';
       rebuildDueQueue();
       renderStatsAndPills();
@@ -1289,6 +1436,22 @@
       renderLibraryView();
     }
 
+    function setBackSubTab(tab) {
+      backSubTab = tab;
+      renderReviewStage();
+    }
+
+    function unflipCard() {
+      isFlipped = false;
+      renderReviewStage();
+    }
+
+    function switchFrontImg(idx, e) {
+      if (e) e.stopPropagation();
+      frontImgIdx = idx;
+      renderReviewStage();
+    }
+
     function renderReviewStage() {
       const stage = document.getElementById('reviewStage');
       currentReviewCard = reviewQueue[0] || null;
@@ -1296,11 +1459,11 @@
 
       if (!currentReviewCard) {
         stage.innerHTML = `
-          <div class="glass-card" style="padding:28px 20px;text-align:center;">
+          <div class="glass-card one-screen-card" style="justify-content:center;align-items:center;text-align:center;padding:24px;">
             <div style="font-size:38px;margin-bottom:8px;">✨</div>
             <div style="font-size:17px;font-weight:700;margin-bottom:6px;">当前没有到期的待复习错题</div>
-            <div style="font-size:13px;color:var(--text-muted);line-height:1.55;margin-bottom:18px;">
-              你可以点上方“全量轮刷”随时再做一遍，或者切到“录题”添加新的错题卡片。
+            <div style="font-size:13px;color:var(--text-muted);line-height:1.55;margin-bottom:18px;max-width:300px;">
+              点下方按钮可随时再过一遍全部错题，或切到“录题”添加新题。
             </div>
             <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn-primary" onclick="startCramMode()">再刷一轮全部错题</button>
@@ -1313,155 +1476,181 @@
 
       const card = currentReviewCard;
       const intervals = previewIntervals(card);
-      const tagsHtml = (card.tags || []).map((t) =>
-        `<span style="font-size:11px;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-weight:600;white-space:nowrap;">#${escapeHtml(t)}</span>`
+      const tagsHtml = (card.tags || []).slice(0, 2).map((t) =>
+        `<span style="font-size:11px;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-weight:600;white-space:nowrap;">#${escapeHtml(t)}</span>`
       ).join('');
-
-      const frontImgsHtml = (card.frontImages || []).map((imgRef, idx) => {
-        const src = resolveImageSrc(imgRef);
-        return `
-          <div class="question-img-frame" style="margin-top:${idx === 0 ? '8px' : '8px'};margin-bottom:12px;" onclick="openLightbox('${card.id}', 'front', ${idx}, '材料与图表（点右上角可旋转）')">
-            <img src="${src}" alt="题目材料图" />
-            <span class="zoom-hint">🔍 点图全屏放大</span>
-          </div>
-        `;
-      }).join('');
 
       const cleanAnsLetter = String(card.answer || '').trim().toUpperCase();
       const validOpts = (card.options || []).filter((o) => o && String(o.text || '').trim() !== '');
       let matchedOptText = '';
+      validOpts.forEach((o) => {
+        if (String(o.key || '').toUpperCase() === cleanAnsLetter) matchedOptText = o.text;
+      });
 
-      const optionsHtml = validOpts.length > 0 ? `
-        <div class="options-list">
-          ${validOpts.map((opt) => {
-            const k = String(opt.key || '').toUpperCase();
-            if (k === cleanAnsLetter) matchedOptText = opt.text;
-            let stateCls = '';
-            if (!isFlipped) {
-              if (selectedChoice === k) stateCls = 'picked';
-            } else {
-              if (k === cleanAnsLetter) stateCls = 'reveal-correct';
-              else if (selectedChoice === k && selectedChoice !== cleanAnsLetter) stateCls = 'reveal-wrong';
-            }
-            return `
-              <button type="button" class="opt-btn ${stateCls}" onclick="pickOptionChoice('${k}')">
-                <span class="opt-letter">${escapeHtml(k)}</span>
-                <span style="flex:1;">${escapeHtml(opt.text)}</span>
+      // ================= FRONT FACE (100% ONE SCREEN, ZERO SCROLL) =================
+      if (!isFlipped) {
+        const fImgs = card.frontImages || [];
+        const safeIdx = Math.min(frontImgIdx, Math.max(0, fImgs.length - 1));
+        const activeImgSrc = fImgs.length > 0 ? resolveImageSrc(fImgs[safeIdx]) : '';
+        const multiImgDots = fImgs.length > 1 ? `
+          <div style="position:absolute;left:8px;bottom:8px;display:flex;gap:4px;">
+            ${fImgs.map((_, i) => `<button type="button" onclick="switchFrontImg(${i}, event)" style="padding:2px 7px;border-radius:999px;border:none;font-size:11px;font-weight:700;cursor:pointer;background:${i === safeIdx ? '#2563eb' : 'rgba(15,23,42,0.7)'};color:#fff;">图${i + 1}</button>`).join('')}
+          </div>
+        ` : '';
+
+        // Use 2x2 grid whenever options are concise (<= 11 chars), saving half the vertical height!
+        const use2x2 = validOpts.length > 0 && validOpts.every((o) => String(o.text || '').length <= 11);
+        const optionsHtml = validOpts.length > 0 ? `
+          <div class="${use2x2 ? 'options-grid-2x2' : 'options-grid-1col'}">
+            ${validOpts.map((opt) => {
+              const k = String(opt.key || '').toUpperCase();
+              const pickedCls = selectedChoice === k ? 'picked' : '';
+              return `
+                <button type="button" class="opt-btn-compact ${pickedCls}" onclick="pickOptionChoice('${k}')">
+                  <span class="opt-letter">${escapeHtml(k)}</span>
+                  <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:${use2x2 ? 'nowrap' : 'normal'};">${escapeHtml(opt.text)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        stage.innerHTML = `
+          <div class="glass-card one-screen-card">
+            <!-- Compact Top Bar -->
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-shrink:0;">
+              <div style="display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;">
+                <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:var(--accent);color:#ffffff;font-weight:600;white-space:nowrap;">${escapeHtml(card.module || '资料分析')}</span>
+                ${tagsHtml}
+              </div>
+              <button type="button" class="btn-secondary" style="padding:3px 9px;font-size:11px;" onclick="editCard('${card.id}')">编辑</button>
+            </div>
+
+            <!-- Middle Flexible Stage: Image + Stem + ABCD Options -->
+            <div class="front-body-wrap">
+              ${activeImgSrc ? `
+                <div class="front-img-stage" onclick="openLightbox('${card.id}', 'front', ${safeIdx}, '点右上角可旋转 · 双指缩放看图表细节')">
+                  <img src="${activeImgSrc}" alt="题目材料图" />
+                  ${multiImgDots}
+                  <span class="zoom-hint" style="font-size:10px;padding:3px 8px;">🔍 点图放大</span>
+                </div>
+              ` : ''}
+
+              <div style="flex-shrink:0;">
+                <div style="font-size:14px;font-weight:700;line-height:1.42;margin-bottom:${validOpts.length ? '7px' : '0'};display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;" title="${escapeHtml(card.title)}">
+                  ${escapeHtml(card.title || '请看材料作答')}
+                </div>
+                ${optionsHtml}
+              </div>
+            </div>
+
+            <!-- Bottom Thumb-Zone Flip Button (Zero Scroll!) -->
+            <div style="margin-top:9px;flex-shrink:0;">
+              <button id="flipActionBtn" type="button" class="btn-primary" style="width:100%;padding:11px 14px;font-size:14px;border-radius:12px;" onclick="flipCurrentCard()">
+                <span>翻开看答案与解题步骤</span>
               </button>
-            `;
-          }).join('')}
-        </div>
-      ` : '';
+            </div>
+          </div>
+        `;
+        return;
+      }
 
+      // ================= BACK FACE (IN-PLACE FLIP, ONE SCREEN, ZERO ENDLESS SCROLL) =================
+      const hasExtra = Boolean((card.trap && card.trap.trim()) || (card.backImages && card.backImages.length > 0));
       const ansBannerText = card.answer
-        ? `正确答案：${card.answer}${matchedOptText ? `（${matchedOptText}）` : ''}`
-        : '';
+        ? `答案：${card.answer}${matchedOptText ? `（${matchedOptText}）` : ''}`
+        : '解析详情';
+
+      let userChoiceTag = '';
+      if (selectedChoice) {
+        const isRight = selectedChoice === cleanAnsLetter;
+        userChoiceTag = `<span style="font-size:12px;font-weight:700;color:${isRight ? 'inherit' : '#ef4444'};">${isRight ? '✓ 你答对了' : `✕ 你选了 ${escapeHtml(selectedChoice)}`}</span>`;
+      }
 
       const stepsHtml = (card.steps || []).filter(Boolean).map((step, i) => `
-        <div class="step-row">
+        <div class="step-row-compact">
           <span class="step-index">${i + 1}</span>
-          <div style="font-size:14px;line-height:1.6;color:var(--text-main);">${escapeHtml(step)}</div>
+          <div style="font-size:12.5px;line-height:1.45;color:var(--text-main);">${escapeHtml(step)}</div>
         </div>
       `).join('');
 
       const backImgsHtml = (card.backImages || []).map((imgRef, idx) => {
         const src = resolveImageSrc(imgRef);
         return `
-          <div style="margin-top:12px;">
-            <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">📎 补充解析 / 手写笔记原图（点图可放大）：</div>
-            <div class="question-img-frame" onclick="openLightbox('${card.id}', 'back', ${idx}, '解析与手写笔记原图')">
-              <img src="${src}" alt="解析或笔记附图" />
-              <span class="zoom-hint">🔍 点图放大看细节</span>
-            </div>
+          <div class="front-img-stage" style="min-height:160px;max-height:240px;" onclick="openLightbox('${card.id}', 'back', ${idx}, '解析与手写笔记原图')">
+            <img src="${src}" alt="解析或笔记附图" />
+            <span class="zoom-hint" style="font-size:10px;padding:3px 8px;">🔍 点图全屏看笔记</span>
           </div>
         `;
       }).join('');
 
       stage.innerHTML = `
-        <div class="glass-card" style="padding:16px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span style="font-size:12px;padding:3px 10px;border-radius:999px;background:var(--accent);color:#ffffff;font-weight:600;white-space:nowrap;">${escapeHtml(card.module || '资料分析')}</span>
-              ${tagsHtml}
-              ${isCramMode ? `<span style="font-size:11px;color:var(--text-muted);">剩余 ${reviewQueue.length} 题</span>` : ''}
+        <div class="glass-card one-screen-card">
+          <!-- Back Top Bar: Sub-tabs + Flip Back to Question -->
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px;flex-shrink:0;">
+            <div style="display:flex;align-items:center;gap:5px;">
+              <button type="button" class="subtab-pill ${backSubTab === 'steps' ? 'active' : ''}" onclick="setBackSubTab('steps')">思路与步骤</button>
+              ${hasExtra ? `<button type="button" class="subtab-pill ${backSubTab === 'extra' ? 'active' : ''}" onclick="setBackSubTab('extra')">避坑与附图</button>` : ''}
             </div>
-            <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="editCard('${card.id}')">编辑</button>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <button type="button" class="subtab-pill" onclick="unflipCard()">↩ 看原题</button>
+              <button type="button" class="btn-secondary" style="padding:3px 8px;font-size:11px;" onclick="editCard('${card.id}')">编辑</button>
+            </div>
           </div>
 
-          <!-- Clean Material Image First, Then Verbatim Question Stem & ABCD Options -->
-          ${frontImgsHtml}
+          <!-- Answer Strip -->
+          <div class="ans-box" style="padding:8px 12px;font-size:14px;border-radius:11px;margin-bottom:7px;flex-shrink:0;">
+            <span>✅ ${escapeHtml(ansBannerText)}</span>
+            ${userChoiceTag}
+          </div>
 
-          <div style="font-size:15px;font-weight:700;line-height:1.55;">${escapeHtml(card.title || '请看材料作答')}</div>
+          <!-- Compact One-Screen Body -->
+          <div class="back-body-scroll">
+            ${backSubTab === 'steps' || !hasExtra ? `
+              <div class="idea-box" style="padding:9px 11px;border-radius:12px;">
+                <div style="font-size:11.5px;font-weight:700;margin-bottom:2px;">💡 核心破题思路</div>
+                <div style="font-size:12.5px;line-height:1.45;">${escapeHtml(card.idea || '暂无思路记录')}</div>
+              </div>
+              ${stepsHtml ? `<div style="display:flex;flex-direction:column;gap:6px;">${stepsHtml}</div>` : ''}
+            ` : `
+              ${card.trap ? `
+                <div class="trap-box" style="padding:10px 12px;border-radius:12px;">
+                  <div style="font-size:12px;font-weight:700;margin-bottom:3px;">⚠️ 避坑红线提醒</div>
+                  <div style="font-size:13px;line-height:1.5;">${escapeHtml(card.trap)}</div>
+                </div>
+              ` : ''}
+              ${backImgsHtml}
+            `}
+          </div>
 
-          ${optionsHtml}
-
-          ${!isFlipped ? `
-            <div style="margin-top:16px;">
-              <button type="button" class="btn-primary" style="width:100%;padding:14px;" onclick="flipCurrentCard()">
-                <span>翻开看答案与解题步骤</span>
+          <!-- Fixed Thumb-Zone 4-Grade Rating Bar -->
+          <div style="margin-top:8px;padding-top:7px;border-top:1px solid var(--border-soft);flex-shrink:0;">
+            <div class="rating-grid">
+              <button type="button" class="rate-btn rate-again" style="padding:7px 4px;border-radius:11px;" onclick="rateCurrentCard('again')">
+                <span class="rate-title" style="font-size:13px;">重来</span>
+                <span class="rate-sub">${intervals.again.label}</span>
+              </button>
+              <button type="button" class="rate-btn rate-hard" style="padding:7px 4px;border-radius:11px;" onclick="rateCurrentCard('hard')">
+                <span class="rate-title" style="font-size:13px;">困难</span>
+                <span class="rate-sub">${intervals.hard.label}</span>
+              </button>
+              <button type="button" class="rate-btn rate-good" style="padding:7px 4px;border-radius:11px;" onclick="rateCurrentCard('good')">
+                <span class="rate-title" style="font-size:13px;">良好</span>
+                <span class="rate-sub">${intervals.good.label}</span>
+              </button>
+              <button type="button" class="rate-btn rate-easy" style="padding:7px 4px;border-radius:11px;" onclick="rateCurrentCard('easy')">
+                <span class="rate-title" style="font-size:13px;">简单</span>
+                <span class="rate-sub">${intervals.easy.label}</span>
               </button>
             </div>
-          ` : `
-            <div style="margin-top:16px;padding-top:15px;border-top:1px dashed var(--border-strong);">
-              ${ansBannerText ? `
-                <div class="ans-box" style="margin-bottom:12px;">
-                  <span>✅ ${escapeHtml(ansBannerText)}</span>
-                  ${selectedChoice ? `<span style="font-size:12px;font-weight:600;opacity:0.9;">你的作答：${escapeHtml(selectedChoice)}</span>` : ''}
-                </div>
-              ` : ''}
-
-              <div class="idea-box" style="margin-bottom:12px;">
-                <div style="font-size:12px;font-weight:700;margin-bottom:4px;">💡 核心破题思路</div>
-                <div style="font-size:14px;line-height:1.6;">${escapeHtml(card.idea || '暂无思路记录')}</div>
-              </div>
-
-              ${stepsHtml ? `
-                <div style="margin-bottom:12px;">
-                  <div style="font-size:13px;font-weight:700;margin-bottom:7px;color:var(--text-secondary);">📝 分步解题步骤</div>
-                  <div style="display:flex;flex-direction:column;gap:8px;">
-                    ${stepsHtml}
-                  </div>
-                </div>
-              ` : ''}
-
-              ${card.trap ? `
-                <div class="trap-box" style="margin-bottom:12px;">
-                  <div style="font-size:12px;font-weight:700;margin-bottom:3px;">⚠️ 避坑红线提醒</div>
-                  <div style="font-size:13px;line-height:1.55;">${escapeHtml(card.trap)}</div>
-                </div>
-              ` : ''}
-
-              ${backImgsHtml}
-
-              <div style="margin-top:16px;">
-                <div style="font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:8px;">根据本题熟练度选择下次复习间隔：</div>
-                <div class="rating-grid">
-                  <button type="button" class="rate-btn rate-again" onclick="rateCurrentCard('again')">
-                    <span class="rate-title">重来</span>
-                    <span class="rate-sub">${intervals.again.label}</span>
-                  </button>
-                  <button type="button" class="rate-btn rate-hard" onclick="rateCurrentCard('hard')">
-                    <span class="rate-title">困难</span>
-                    <span class="rate-sub">${intervals.hard.label}</span>
-                  </button>
-                  <button type="button" class="rate-btn rate-good" onclick="rateCurrentCard('good')">
-                    <span class="rate-title">良好</span>
-                    <span class="rate-sub">${intervals.good.label}</span>
-                  </button>
-                  <button type="button" class="rate-btn rate-easy" onclick="rateCurrentCard('easy')">
-                    <span class="rate-title">简单</span>
-                    <span class="rate-sub">${intervals.easy.label}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          `}
+          </div>
         </div>
       `;
     }
 
     function flipCurrentCard() {
       isFlipped = true;
+      backSubTab = 'steps';
       renderReviewStage();
     }
 
@@ -2185,7 +2374,7 @@
           pickOptionChoice(upper);
         } else if (e.code === 'Space') {
           e.preventDefault();
-          if (!isFlipped) flipCurrentCard();
+          if (!isFlipped) flipCurrentCard(); else unflipCard();
         } else if (isFlipped) {
           if (e.key === '1') rateCurrentCard('again');
           if (e.key === '2') rateCurrentCard('hard');
