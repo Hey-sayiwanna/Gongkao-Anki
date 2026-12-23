@@ -2300,14 +2300,21 @@
       };
     }
 
-    async function fetchGistFileText(fileObj) {
-      if (!fileObj) return null;
-      if (!fileObj.truncated && typeof fileObj.content === 'string') return fileObj.content;
-      if (fileObj.raw_url) {
-        const res = await fetch(fileObj.raw_url, { cache: 'no-store' });
-        return await res.text();
+    async function fetchGistFileText(fileObj, label = 'Gist 文件') {
+      if (!fileObj || typeof fileObj !== 'object') {
+        throw new Error(`云端缺少 ${label}`);
       }
-      return fileObj.content || null;
+      if (!fileObj.truncated && typeof fileObj.content === 'string') {
+        return fileObj.content;
+      }
+      if (!fileObj.raw_url) {
+        throw new Error(`云端 ${label} 已截断且缺少读取地址`);
+      }
+      const res = await fetch(fileObj.raw_url, { cache: 'no-store' });
+      if (!res.ok) {
+        throw new Error(`读取云端 ${label} 失败 (HTTP ${res.status})`);
+      }
+      return await res.text();
     }
 
     async function syncWithGist(mode = 'merge', silent = false) {
@@ -2319,6 +2326,7 @@
         return;
       }
       __syncInFlight = true;
+      let syncSucceeded = false;
       document.getElementById('quickSyncLabel').textContent = '同步中';
 
       const headers = {
@@ -2333,45 +2341,124 @@
       try {
         let gistObj = null;
         if (gistId) {
-          const r = await fetch(`https://api.github.com/gists/${gistId}`, { headers, cache: 'no-store' });
-          if (r.ok) gistObj = await r.json();
+          const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, { headers, cache: 'no-store' });
+          if (!r.ok) {
+            throw new Error(`读取云端 Gist 失败 (HTTP ${r.status})`);
+          }
+          gistObj = await r.json();
+          if (!gistObj || typeof gistObj !== 'object' || Array.isArray(gistObj)) {
+            throw new Error('云端 Gist 返回格式异常');
+          }
         } else {
-          const listRes = await fetch('https://api.github.com/gists?per_page=100', { headers, cache: 'no-store' });
-          if (!listRes.ok) throw new Error('Token 验证失败或网络异常');
-          const list = await listRes.json();
-          const found = list.find((g) => g.files && g.files[GIST_INDEX_FILENAME]);
+          let found = null;
+          for (let page = 1; page <= 10; page++) {
+            const listRes = await fetch(`https://api.github.com/gists?per_page=100&page=${page}`, { headers, cache: 'no-store' });
+            if (!listRes.ok) {
+              throw new Error(`获取云端账本列表失败 (HTTP ${listRes.status})`);
+            }
+            const list = await listRes.json();
+            if (!Array.isArray(list)) {
+              throw new Error('云端账本列表格式异常');
+            }
+            found = list.find((g) => g && g.files && g.files[GIST_INDEX_FILENAME]);
+            if (found || list.length < 100) break;
+          }
           if (found) {
+            if (!found.id) throw new Error('云端 Gist ID 异常');
+            const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(found.id)}`, { headers, cache: 'no-store' });
+            if (!r.ok) {
+              throw new Error(`读取云端 Gist 详情失败 (HTTP ${r.status})`);
+            }
+            gistObj = await r.json();
+            if (!gistObj || typeof gistObj !== 'object' || Array.isArray(gistObj)) {
+              throw new Error('云端 Gist 详情格式异常');
+            }
             gistId = found.id;
-            document.getElementById('gistIdInput').value = gistId;
-            safeLSSet('gongkao_gist_id', gistId);
-            const r = await fetch(`https://api.github.com/gists/${gistId}`, { headers, cache: 'no-store' });
-            if (r.ok) gistObj = await r.json();
           }
         }
 
         let finalCards = [...allCards];
         let finalTombstones = Object.assign({}, deletedTombstones);
 
-        if (gistObj && mode === 'merge' && gistObj.files && gistObj.files[GIST_INDEX_FILENAME]) {
-          const indexText = await fetchGistFileText(gistObj.files[GIST_INDEX_FILENAME]);
-          if (indexText) {
-            const indexJson = JSON.parse(indexText);
-            const mediaPool = {};
-            for (const mf of (indexJson.mediaFiles || [])) {
-              if (gistObj.files[mf]) {
-                const mText = await fetchGistFileText(gistObj.files[mf]);
-                if (mText) Object.assign(mediaPool, JSON.parse(mText));
-              }
-            }
-            const hydratedRemote = (indexJson.cards || []).map((c) => ({
-              ...c,
-              frontImages: (c.frontImages || []).map((ref) => mediaPool[ref] || ref),
-              backImages: (c.backImages || []).map((ref) => mediaPool[ref] || ref)
-            }));
-            const merged = mergeStates({ cards: hydratedRemote, tombstones: indexJson.tombstones || {} }, allCards, deletedTombstones);
-            finalCards = merged.cards;
-            finalTombstones = merged.tombstones;
+        if (mode === 'merge' && gistObj) {
+          if (!gistObj.files || typeof gistObj.files !== 'object' || !gistObj.files[GIST_INDEX_FILENAME]) {
+            throw new Error(`云端 Gist 缺少题库索引 ${GIST_INDEX_FILENAME}`);
           }
+          const indexText = await fetchGistFileText(gistObj.files[GIST_INDEX_FILENAME], GIST_INDEX_FILENAME);
+          if (!indexText || !indexText.trim()) {
+            throw new Error('云端题库索引内容为空');
+          }
+          let indexJson;
+          try {
+            indexJson = JSON.parse(indexText);
+          } catch (e) {
+            throw new Error('云端题库索引 JSON 解析失败');
+          }
+          if (!indexJson || typeof indexJson !== 'object' || Array.isArray(indexJson) || !Array.isArray(indexJson.cards)) {
+            throw new Error('云端题库索引数据结构无效');
+          }
+          if (indexJson.tombstones !== undefined && (!indexJson.tombstones || typeof indexJson.tombstones !== 'object' || Array.isArray(indexJson.tombstones))) {
+            throw new Error('云端删除记录格式无效');
+          }
+          if (indexJson.mediaFiles !== undefined && !Array.isArray(indexJson.mediaFiles)) {
+            throw new Error('云端截图清单格式无效');
+          }
+          const mediaPool = {};
+          for (const mf of (indexJson.mediaFiles || [])) {
+            if (typeof mf !== 'string' || !mf || !gistObj.files[mf]) {
+              throw new Error(`云端截图文件缺失：${mf || '未知分片'}`);
+            }
+            const mText = await fetchGistFileText(gistObj.files[mf], mf);
+            if (!mText || !mText.trim()) {
+              throw new Error(`云端截图文件内容为空：${mf}`);
+            }
+            let mJson;
+            try {
+              mJson = JSON.parse(mText);
+            } catch (e) {
+              throw new Error(`云端截图文件 JSON 解析失败：${mf}`);
+            }
+            if (!mJson || typeof mJson !== 'object' || Array.isArray(mJson)) {
+              throw new Error(`云端截图文件结构无效：${mf}`);
+            }
+            Object.assign(mediaPool, mJson);
+          }
+          const isValidDirectImg = (s) => typeof s === 'string' && /^(?:seed:\S|data:image\/|https?:\/\/|\.\/|blob:)/.test(s);
+          const resolveRemoteImg = (ref) => {
+            if (typeof ref !== 'string' || !ref.trim()) {
+              throw new Error('云端截图引用无效');
+            }
+            if (Object.prototype.hasOwnProperty.call(mediaPool, ref)) {
+              const resolved = mediaPool[ref];
+              if (!isValidDirectImg(resolved)) {
+                throw new Error(`云端截图数据损坏：${ref}`);
+              }
+              return resolved;
+            }
+            if (ref.startsWith('media_item_') || ref.startsWith(GIST_MEDIA_PREFIX)) {
+              throw new Error(`云端截图缺失或引用无效：${ref}`);
+            }
+            if (isValidDirectImg(ref)) {
+              return ref;
+            }
+            throw new Error(`云端截图引用无效：${ref}`);
+          };
+          const hydratedRemote = indexJson.cards.map((c) => {
+            if (!c || typeof c !== 'object' || Array.isArray(c) || typeof c.id !== 'string' || !c.id.trim()) {
+              throw new Error('云端错题卡片结构无效');
+            }
+            if ((c.frontImages !== undefined && !Array.isArray(c.frontImages)) || (c.backImages !== undefined && !Array.isArray(c.backImages))) {
+              throw new Error(`云端错题截图字段无效：${c.id}`);
+            }
+            return {
+              ...c,
+              frontImages: (c.frontImages || []).map(resolveRemoteImg),
+              backImages: (c.backImages || []).map(resolveRemoteImg)
+            };
+          });
+          const merged = mergeStates({ cards: hydratedRemote, tombstones: indexJson.tombstones || {} }, allCards, deletedTombstones);
+          finalCards = merged.cards;
+          finalTombstones = merged.tombstones;
         }
 
         const mediaChunks = [];
@@ -2455,6 +2542,7 @@
         document.getElementById('quickSyncLabel').textContent = '已同步';
         document.getElementById('quickSyncIcon').textContent = '☁️';
 
+        syncSucceeded = true;
         rebuildDueQueue();
         renderStatsAndPills();
         renderLibraryView();
@@ -2463,12 +2551,13 @@
       } catch (err) {
         document.getElementById('quickSyncIcon').textContent = '⚠️';
         document.getElementById('quickSyncLabel').textContent = '重试';
-        showToast('⚠️ 云同步未成功，请检查网络或点右上角同步重试');
+        const reason = (err && err.message) ? err.message : '云同步未成功';
+        showToast(`⚠️ ${reason}，请稍后重试`);
       } finally {
         __syncInFlight = false;
         if (__syncQueued) {
           __syncQueued = false;
-          setTimeout(() => syncWithGist('merge', true), 400);
+          if (syncSucceeded) setTimeout(() => syncWithGist('merge', true), 400);
         }
       }
     }

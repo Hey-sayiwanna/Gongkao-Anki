@@ -1,4 +1,5 @@
-const CACHE_NAME = 'gongkao-anki-cache-v15';
+const CACHE_PREFIX = 'gongkao-anki-cache-';
+const CACHE_NAME = `${CACHE_PREFIX}v16`;
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -19,7 +20,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
