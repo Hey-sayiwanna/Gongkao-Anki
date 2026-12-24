@@ -1143,6 +1143,13 @@
     let dbInstance = null;
     let allCards = [];
     let deletedTombstones = {};
+    // 本地修改计数：新增 / 编辑 / 删除 / 复习 / 导入每次加 1。云同步上传前记下当时的数，
+    // 响应回来后对不上，就说明等待期间本地又改过，不能再用上传前的旧快照覆盖本地
+    let __localRev = 0;
+    function noteLocalChange() {
+      __localRev += 1;
+      __hasUnsyncedLocal = true;
+    }
     let currentTab = 'review';
     let reviewModuleFilter = '全部';
     let libModuleFilter = '全部';
@@ -1373,6 +1380,7 @@
     }
 
     async function dbSaveCard(card) {
+      noteLocalChange();
       if (!dbInstance) {
         const idx = allCards.findIndex((c) => c.id === card.id);
         if (idx >= 0) allCards[idx] = card; else allCards.push(card);
@@ -1388,6 +1396,7 @@
     }
 
     async function dbDeleteCard(id) {
+      noteLocalChange();
       if (!dbInstance) {
         allCards = allCards.filter((c) => c.id !== id);
         safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(allCards));
@@ -1399,6 +1408,23 @@
         tx.oncomplete = () => resolve();
         tx.onerror = () => resolve();
       });
+    }
+
+    // 用一份完整题库替换本地（云同步提交、导入备份共用）。整个函数没有 await：
+    // 内存和写库事务在同一步里完成，后来的修改只会排在它后面，不会被它盖掉
+    function replaceLocalLibrary(cards, tombstones) {
+      if (dbInstance) {
+        const tx = dbInstance.transaction([STORE_CARDS, STORE_META], 'readwrite');
+        const store = tx.objectStore(STORE_CARDS);
+        store.clear();
+        for (const c of cards) store.put(c);
+        tx.objectStore(STORE_META).put({ key: 'deletedTombstones', value: tombstones });
+      } else {
+        safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(cards));
+      }
+      safeLSSet('gongkao_meta_deletedTombstones', JSON.stringify(tombstones));
+      allCards = cards;
+      deletedTombstones = tombstones;
     }
 
     async function dbGetMeta(key, fallbackVal) {
@@ -2252,6 +2278,7 @@
     let __syncQueued = false;
     let __hasUnsyncedLocal = false;
     let __lastSyncEpoch = 0;
+    let __syncRetryCount = 0; // 因“同步期间又有修改”连续自动重来的次数
 
     function markLocalDirty() {
       __hasUnsyncedLocal = true;
@@ -2317,7 +2344,7 @@
       return await res.text();
     }
 
-    async function syncWithGist(mode = 'merge', silent = false) {
+    async function syncWithGist(mode = 'merge', silent = false, isRetry = false) {
       const token = document.getElementById('gistTokenInput').value.trim();
       let gistId = document.getElementById('gistIdInput').value.trim();
       if (!token) { if (!silent) showToast('请先填写 GitHub Token'); return; }
@@ -2326,7 +2353,9 @@
         return;
       }
       __syncInFlight = true;
+      if (!isRetry) __syncRetryCount = 0;
       let syncSucceeded = false;
+      let changedDuringSync = false;
       document.getElementById('quickSyncLabel').textContent = '同步中';
 
       const headers = {
@@ -2508,12 +2537,16 @@
           });
         }
 
+        // 上传内容在这里定格成文本，之后本地再怎么改都不会影响它；同时记下此刻的本地修改计数
+        // （从上面合并到这里没有 await，两者对应的是同一份本地状态）
+        const snapshotRev = __localRev;
+        const uploadBody = JSON.stringify(gistId
+          ? { description: '公考Anki跨端同步库 (Mac/iPad/iPhone)', files: filesPayload }
+          : { description: '公考Anki跨端同步库 (Mac/iPad/iPhone)', public: false, files: filesPayload });
         const writeRes = await fetch(gistId ? `https://api.github.com/gists/${gistId}` : 'https://api.github.com/gists', {
           method: gistId ? 'PATCH' : 'POST',
           headers,
-          body: JSON.stringify(gistId
-            ? { description: '公考Anki跨端同步库 (Mac/iPad/iPhone)', files: filesPayload }
-            : { description: '公考Anki跨端同步库 (Mac/iPad/iPhone)', public: false, files: filesPayload })
+          body: uploadBody
         });
 
         if (!writeRes.ok) throw new Error('写入 Gist 失败，请检查 Token 的 gist 权限');
@@ -2521,18 +2554,17 @@
         document.getElementById('gistIdInput').value = savedGist.id;
         safeLSSet('gongkao_gist_id', savedGist.id);
 
-        allCards = finalCards;
-        deletedTombstones = finalTombstones;
-        await dbSetMeta('deletedTombstones', deletedTombstones);
-        if (dbInstance) {
-          const tx = dbInstance.transaction(STORE_CARDS, 'readwrite');
-          const store = tx.objectStore(STORE_CARDS);
-          store.clear();
-          for (const c of allCards) store.put(c);
-        } else {
-          safeLSSet('gongkao_anki_cards_fallback', JSON.stringify(allCards));
+        // 提交前再核对一次：上传期间本地又有新增 / 编辑 / 删除 / 复习，就放弃这份旧快照，
+        // 本地原样保留并标为待同步，稍后重新读取云端再合并
+        if (__localRev !== snapshotRev) {
+          changedDuringSync = true;
+          document.getElementById('quickSyncLabel').textContent = '待同步';
+          document.getElementById('quickSyncIcon').textContent = '☁️';
+          return;
         }
 
+        // 核对通过到提交完成之间没有 await，不会再插进别的修改
+        replaceLocalLibrary(finalCards, finalTombstones);
         __hasUnsyncedLocal = false;
         __lastSyncEpoch = Date.now();
         const nowTime = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
@@ -2555,9 +2587,18 @@
         showToast(`⚠️ ${reason}，请稍后重试`);
       } finally {
         __syncInFlight = false;
-        if (__syncQueued) {
-          __syncQueued = false;
-          if (syncSucceeded) setTimeout(() => syncWithGist('merge', true), 400);
+        const wasQueued = __syncQueued;
+        __syncQueued = false;
+        if (changedDuringSync) {
+          // 一直在改时最多连续重来 5 次，之后保持「待同步」，等下一次操作 / 回到前台 / 手动点同步
+          if (__syncRetryCount < 5) {
+            __syncRetryCount += 1;
+            setTimeout(() => syncWithGist('merge', silent, true), 400);
+          } else if (!silent) {
+            showToast('同步期间一直有新修改，已保留在本机，请稍后再点一次同步');
+          }
+        } else if (wasQueued && syncSucceeded) {
+          setTimeout(() => syncWithGist('merge', true), 400);
         }
       }
     }
@@ -2584,8 +2625,8 @@
           const parsed = JSON.parse(reader.result);
           const incoming = Array.isArray(parsed) ? parsed : (parsed.cards || []);
           const merged = mergeStates({ cards: incoming, tombstones: {} }, allCards, deletedTombstones);
-          allCards = merged.cards;
-          for (const c of allCards) await dbSaveCard(c);
+          noteLocalChange();
+          replaceLocalLibrary(merged.cards, deletedTombstones);
           rebuildDueQueue();
           renderStatsAndPills();
           renderLibraryView();
@@ -2684,6 +2725,7 @@
       todayStats = await dbGetMeta('todayStats', { date: getTodayKey(), count: 0 });
       const cleanSeededV3 = await dbGetMeta('seeded_clean_v6', false);
       allCards = await dbGetAllCards();
+      __localRev += 1; // 读库完成也算一次变化：万一读完之前就点了同步，那份“空题库”快照不能盖掉刚读出来的题
 
       // Upgrade built-in 3 seed cards to clean ABCD spoiler-free format automatically
       if (!cleanSeededV3 || allCards.length === 0) {
